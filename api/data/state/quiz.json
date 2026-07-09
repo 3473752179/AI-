@@ -1,0 +1,459 @@
+{
+  "progress": [
+    {
+      "chapter_id": "chapter-1",
+      "title": "第 1 章 人工智能概述",
+      "status": "completed",
+      "updated_at": ""
+    },
+    {
+      "chapter_id": "chapter-2",
+      "title": "第 2 章 机器学习基础",
+      "status": "in_progress",
+      "updated_at": ""
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "人工智能在教育中的典型价值是什么？",
+      "options": [
+        "只存储文档",
+        "个性化学习支持",
+        "关闭课程平台",
+        "只负责考勤"
+      ],
+      "answer": "个性化学习支持",
+      "explanation": "AI 可根据学习者特征提供推荐和反馈。"
+    },
+    {
+      "id": "q-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "图灵测试可以用于衡量机器是否具有人类式智能表现。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "图灵测试用于评估机器的对话与智能表现。"
+    },
+    {
+      "id": "q-3",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "监督学习训练数据通常包含什么？",
+      "options": [
+        "输入和标签",
+        "只有图片",
+        "只有文本",
+        "没有标签"
+      ],
+      "answer": "输入和标签",
+      "explanation": "监督学习依赖带标签数据训练。"
+    },
+    {
+      "id": "q-4",
+      "chapter_id": "chapter-2",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "缓解过拟合的合理方法是？",
+      "options": [
+        "增加模型复杂度",
+        "只看训练集结果",
+        "引入正则化",
+        "删除测试集"
+      ],
+      "answer": "引入正则化",
+      "explanation": "正则化有助于提升模型泛化能力。"
+    },
+    {
+      "id": "q-5",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "测试集的主要作用是评估模型在未见样本上的表现。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "测试集用于评估泛化能力。"
+    },
+    {
+      "id": "chapter-1-llm-fallback-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：根据本章资料，“Webhook、Set、IF、Merge”属于《第 1 章 PDF 课程资料梳理》的重点内容。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "课程资料中围绕“Webhook、Set、IF、Merge”展开了相关说明，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-llm-fallback-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "下列哪一项最符合《第 1 章 PDF 课程资料梳理》涉及的知识点？",
+      "options": [
+        "等核心节点的实际应用",
+        "Webhook、Set、IF、Merge",
+        "采用“最小案例实践法”，从",
+        "基础配置开始，由浅入深，逐"
+      ],
+      "answer": "等核心节点的实际应用",
+      "explanation": "资料片段明确提到了“等核心节点的实际应用”，因此该项最符合章节内容。"
+    },
+    {
+      "id": "chapter-1-llm-fallback-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：根据本章资料，“采用“最小案例实践法”，从”属于《第 1 章 PDF 课程资料梳理》的重点内容。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "课程资料中围绕“采用“最小案例实践法”，从”展开了相关说明，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-llm-fallback-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "下列哪一项最符合《第 1 章 PDF 课程资料梳理》涉及的知识点？",
+      "options": [
+        "基础配置开始，由浅入深，逐",
+        "Webhook、Set、IF、Merge",
+        "等核心节点的实际应用",
+        "采用“最小案例实践法”，从"
+      ],
+      "answer": "基础配置开始，由浅入深，逐",
+      "explanation": "资料片段明确提到了“基础配置开始，由浅入深，逐”，因此该项最符合章节内容。"
+    },
+    {
+      "id": "chapter-1-llm-fallback-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：根据本章资料，“步深入，确保扎实掌握每个关”属于《第 1 章 PDF 课程资料梳理》的重点内容。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "课程资料中围绕“步深入，确保扎实掌握每个关”展开了相关说明，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-ollama-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "第1章 PDF 课程资料梳理中提到的工作流逻辑处理流程，以下哪个步骤是正确的？",
+      "options": [
+        "A. VIP Set -> Merge -> Normal Set"
+      ],
+      "answer": "A. VIP Set -> Merge -> Normal Set",
+      "explanation": "工作流逻辑首先接收包含VIP与普通用户标识的外部数据，构建完整的自动化处理闭环。然后根据用户类型分流设置差异化欢迎消息，随后合并分支结果并统一记录日志。因此，正确的流程是：VIP Set -> Merge -> Normal Set。"
+    },
+    {
+      "id": "chapter-1-ollama-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "第1章 PDF 课程资料梳理中提到的工作流逻辑处理流程，以下哪个步骤是错误的？",
+      "options": [
+        "A. Merge -> Append"
+      ],
+      "answer": "A. Merge -> Append",
+      "explanation": "在配置Merge节点时，正确的模式应该是“Append”，而不是“Merge”。因此，正确的方式是：Add nodes and connect them -> Connect: VIP Set to Input1, Normal Set to Input2 -> Configure Mode in the configuration panel -> Select 'Append' (append) for Mode. "
+    },
+    {
+      "id": "chapter-1-ollama-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "第1章 PDF 课程资料梳理中提到的工作流逻辑处理流程，以下哪个步骤是错误的？",
+      "options": [
+        "A. Merge -> Normal Set"
+      ],
+      "answer": "A. Merge -> Normal Set",
+      "explanation": "在配置Merge节点时，正确的模式应该是“Append”，而不是“Merge”。因此，正确的方式是：Add nodes and connect them -> Connect: VIP Set to Input1, Normal Set to Input2 -> Configure Mode in the configuration panel -> Select 'Append' (append) for Mode. "
+    },
+    {
+      "id": "chapter-1-ollama-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "第1章 PDF 课程资料梳理中提到的工作流逻辑处理流程，以下哪个步骤是错误的？",
+      "options": [
+        "A. Merge -> Set"
+      ],
+      "answer": "A. Merge -> Set",
+      "explanation": "在验证与最终处理步骤中，添加Set节点是为了直观展示合并后的数据结构，确认数据是否正确汇集。因此，正确的配置应该是：Add nodes and connect them -> Connect: VIP Set to Input1, Normal Set to Input2 -> Configure Mode in the configuration panel -> Select 'Append' (append) for Mode. "
+    },
+    {
+      "id": "chapter-1-ollama-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "第1章 PDF 课程资料梳理中提到的工作流逻辑处理流程，以下哪个步骤是错误的？",
+      "options": [
+        "A. Merge -> Branch"
+      ],
+      "answer": "A. Merge -> Branch",
+      "explanation": "在分支判断核心节点中，通过IF/Switch节点设置条件表达式（如通过率≥95%），让流程根据结果自动选择路径。因此，正确的配置是：Add nodes and connect them -> Connect: VIP Set to Input1, Normal Set to Input2 -> Configure Mode in the configuration panel -> Select 'Branch' for Condition. "
+    },
+    {
+      "id": "chapter-1-medium-llm-fallback-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》中，“Webhook、Set、IF、Merge”通常需要结合上下文理解其作用，而不是孤立记忆。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "本章内容不仅提到“Webhook、Set、IF、Merge”，还强调了它与上下文或流程的关系，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-medium-llm-fallback-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PDF 课程资料梳理》的学习中，如果需要理解“等核心节点的实际应用”的作用或流程，下列说法哪一项更合理？",
+      "options": [
+        "等核心节点的实际应用",
+        "Webhook、Set、IF、Merge",
+        "采用“最小案例实践法”，从",
+        "基础配置开始，由浅入深，逐"
+      ],
+      "answer": "等核心节点的实际应用",
+      "explanation": "本题考察对“等核心节点的实际应用”的理解和应用，而不是单纯记忆名词。"
+    },
+    {
+      "id": "chapter-1-medium-llm-fallback-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》中，“采用“最小案例实践法”，从”通常需要结合上下文理解其作用，而不是孤立记忆。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "本章内容不仅提到“采用“最小案例实践法”，从”，还强调了它与上下文或流程的关系，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-medium-llm-fallback-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PDF 课程资料梳理》的学习中，如果需要理解“基础配置开始，由浅入深，逐”的作用或流程，下列说法哪一项更合理？",
+      "options": [
+        "基础配置开始，由浅入深，逐",
+        "Webhook、Set、IF、Merge",
+        "等核心节点的实际应用",
+        "采用“最小案例实践法”，从"
+      ],
+      "answer": "基础配置开始，由浅入深，逐",
+      "explanation": "本题考察对“基础配置开始，由浅入深，逐”的理解和应用，而不是单纯记忆名词。"
+    },
+    {
+      "id": "chapter-1-medium-llm-fallback-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》中，“步深入，确保扎实掌握每个关”通常需要结合上下文理解其作用，而不是孤立记忆。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "本章内容不仅提到“步深入，确保扎实掌握每个关”，还强调了它与上下文或流程的关系，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-medium-ollama-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在N8n工作流中，Merge节点的主要作用是什么？",
+      "options": [
+        "将多个分支的结果合并在一起",
+        "执行特定的脚本任务",
+        "发送数据到外部API",
+        "过滤并处理数据"
+      ],
+      "answer": "将多个分支的结果合并在一起",
+      "explanation": "Merge节点用于合并通过IF节点分离的不同分支的数据，实现统一汇聚和后续处理。"
+    },
+    {
+      "id": "chapter-1-medium-ollama-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在配置Merge节点时，选择'Append'模式意味着什么？",
+      "options": [
+        "将第二分支数据直接追加到第一分支之后",
+        "仅保留第二分支的数据",
+        "合并两个分支并去重",
+        "根据条件选择性地合并"
+      ],
+      "answer": "将第二分支数据直接追加到第一分支之后",
+      "explanation": "'Append'模式表示在第一分支的数据后直接添加第二分支的数据，形成一个完整的合并数据集。"
+    },
+    {
+      "id": "chapter-1-medium-ollama-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "N8n工作流中，如何确保Merge节点正确地将VIP用户和普通用户的处理结果合并？",
+      "options": [
+        "通过设置不同的欢迎消息来区分",
+        "使用相同的Set节点进行数据存储",
+        "在Merge节点前添加统一的IF节点",
+        "配置正确的输入连接"
+      ],
+      "answer": "配置正确的输入连接",
+      "explanation": "正确地将VIP Set和Normal Set的数据合并到Merge节点，需要确保它们通过正确的路径连接。"
+    },
+    {
+      "id": "chapter-1-medium-ollama-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在N8n工作流中，使用Webhook节点的主要目的是什么？",
+      "options": [
+        "执行特定的脚本任务",
+        "接收外部数据并触发流程",
+        "过滤并处理数据",
+        "发送数据到外部API"
+      ],
+      "answer": "接收外部数据并触发流程",
+      "explanation": "Webhook节点用于接收来自外部的数据流，并根据这些数据触发后续的工作流步骤。"
+    },
+    {
+      "id": "chapter-1-medium-ollama-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "在N8n中，OpenAI大模型节点主要用于处理文本数据的分类任务。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "OpenAI大模型节点用于生成智能审查意见或执行其他需要自然语言处理的任务，并非专门用于文本数据的分类。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》的综合分析场景下，“Webhook、Set、IF、Merge”的理解往往不会影响最终判断结果。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "在挑战难度下，本题考察综合辨析；若忽视“Webhook、Set、IF、Merge”，往往会影响最终判断，因此题干说法错误。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PDF 课程资料梳理》相关问题分析中，围绕“等核心节点的实际应用”的下列判断哪一项最准确？",
+      "options": [
+        "等核心节点的实际应用",
+        "Webhook、Set、IF、Merge",
+        "采用“最小案例实践法”，从",
+        "基础配置开始，由浅入深，逐"
+      ],
+      "answer": "等核心节点的实际应用",
+      "explanation": "本题结合常见误区考察对“等核心节点的实际应用”的综合辨析能力。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》的综合分析场景下，“采用“最小案例实践法”，从”的理解往往不会影响最终判断结果。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "在挑战难度下，本题考察综合辨析；若忽视“采用“最小案例实践法”，从”，往往会影响最终判断，因此题干说法错误。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PDF 课程资料梳理》相关问题分析中，围绕“基础配置开始，由浅入深，逐”的下列判断哪一项最准确？",
+      "options": [
+        "基础配置开始，由浅入深，逐",
+        "Webhook、Set、IF、Merge",
+        "等核心节点的实际应用",
+        "采用“最小案例实践法”，从"
+      ],
+      "answer": "基础配置开始，由浅入深，逐",
+      "explanation": "本题结合常见误区考察对“基础配置开始，由浅入深，逐”的综合辨析能力。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》的综合分析场景下，“步深入，确保扎实掌握每个关”的理解往往不会影响最终判断结果。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "在挑战难度下，本题考察综合辨析；若忽视“步深入，确保扎实掌握每个关”，往往会影响最终判断，因此题干说法错误。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-6",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PDF 课程资料梳理》相关问题分析中，围绕“工作流概述：模拟用户数据处理场景”的下列判断哪一项最准确？",
+      "options": [
+        "工作流概述：模拟用户数据处理场景",
+        "Webhook、Set、IF、Merge",
+        "等核心节点的实际应用",
+        "采用“最小案例实践法”，从"
+      ],
+      "answer": "工作流概述：模拟用户数据处理场景",
+      "explanation": "本题结合常见误区考察对“工作流概述：模拟用户数据处理场景”的综合辨析能力。"
+    },
+    {
+      "id": "chapter-1-hard-llm-fallback-7",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在《第 1 章 PDF 课程资料梳理》的综合分析场景下，“接收包含VIP与普通用户标识的外部数据，构建完整的自动化”的理解往往不会影响最终判断结果。",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "在挑战难度下，本题考察综合辨析；若忽视“接收包含VIP与普通用户标识的外部数据，构建完整的自动化”，往往会影响最终判断，因此题干说法错误。"
+    }
+  ],
+  "attempts": [],
+  "mistakes": []
+}
