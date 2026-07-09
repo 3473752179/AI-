@@ -1,5 +1,5 @@
 import { BookOpen, CheckCircle2, CircleDashed, LoaderCircle, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SectionCard } from "@/components/layout/SectionCard";
 import { api } from "@/services/api";
@@ -14,32 +14,73 @@ const statusIconMap = {
 };
 
 export function OutlineExplorer() {
+  const documents = useAppStore((state) => state.documents);
+  const outline = useAppStore((state) => state.outline);
+  const chapterContentCache = useAppStore((state) => state.chapterContentCache);
+  const assetPreparationStatus = useAppStore((state) => state.assetPreparationStatus);
   const progress = useAppStore((state) => state.progress);
   const selectedChapterId = useAppStore((state) => state.selectedChapterId);
   const selectChapter = useAppStore((state) => state.selectChapter);
   const updateProgress = useAppStore((state) => state.updateProgress);
-  const [outline, setOutline] = useState<OutlineNode[]>([]);
+  const markChapterOpened = useAppStore((state) => state.markChapterOpened);
+  const syncProgressWithOutline = useAppStore((state) => state.syncProgressWithOutline);
+  const setOutlineCache = useAppStore((state) => state.setOutlineCache);
+  const cacheChapterContent = useAppStore((state) => state.cacheChapterContent);
+  const clearChapterContentCache = useAppStore((state) => state.clearChapterContentCache);
+  const clearQuestionBankCache = useAppStore((state) => state.clearQuestionBankCache);
+  const setAssetPreparationState = useAppStore((state) => state.setAssetPreparationState);
+  const setDocuments = useAppStore((state) => state.setDocuments);
   const [content, setContent] = useState<ChapterContent | null>(null);
-  const [loadingOutline, setLoadingOutline] = useState(true);
+  const [loadingOutline, setLoadingOutline] = useState(false);
   const [loadingContent, setLoadingContent] = useState(false);
   const [error, setError] = useState("");
+  const initialOutlineRequestedRef = useRef(false);
+  const loadingChapterIdRef = useRef("");
+  const mismatchRefreshFingerprintRef = useRef("");
 
   const chapters = useMemo(() => outline.filter((item) => item.level === "chapter"), [outline]);
   const activeChapterId = chapters.some((item) => item.id === selectedChapterId) ? selectedChapterId : chapters[0]?.id ?? "";
 
-  const refreshOutline = async () => {
+  const refreshOutline = async (force = false) => {
+    if (!force) {
+      if (chapters.length && assetPreparationStatus !== "ready") {
+        setAssetPreparationState("ready", "outline-cache");
+      }
+      const recentOpenedChapterId = progress
+        .filter((item) => item.lastOpenedAt)
+        .sort((a, b) => new Date(b.lastOpenedAt ?? "").getTime() - new Date(a.lastOpenedAt ?? "").getTime())[0]?.chapterId;
+      const nextSelectedChapter =
+        chapters.find((item) => item.id === selectedChapterId) ??
+        chapters.find((item) => item.id === recentOpenedChapterId) ??
+        chapters[0];
+      if (nextSelectedChapter && nextSelectedChapter.id !== selectedChapterId) {
+        selectChapter(nextSelectedChapter.id);
+      }
+      return;
+    }
+
     try {
       setLoadingOutline(true);
       setError("");
+      setAssetPreparationState("preparing", force ? "outline-regenerate" : "outline-initial");
       const result = await api.generateOutline();
-      setOutline(result);
-      if (result.length && !result.some((item) => item.id === selectedChapterId && item.level === "chapter")) {
-        const firstChapter = result.find((item) => item.level === "chapter");
-        if (firstChapter) {
-          selectChapter(firstChapter.id);
-        }
+      setOutlineCache(result);
+      clearChapterContentCache();
+      clearQuestionBankCache();
+      syncProgressWithOutline(result);
+      const chapterList = result.filter((item) => item.level === "chapter");
+      const nextSelectedChapter =
+        chapterList.find((item) => item.id === selectedChapterId) ??
+        chapterList.find((item) => item.id === (progress
+          .filter((item) => item.lastOpenedAt)
+          .sort((a, b) => new Date(b.lastOpenedAt ?? "").getTime() - new Date(a.lastOpenedAt ?? "").getTime())[0]?.chapterId)) ??
+        chapterList[0];
+      if (nextSelectedChapter) {
+        selectChapter(nextSelectedChapter.id);
       }
+      setAssetPreparationState("ready", force ? "outline-regenerate" : "outline-cache");
     } catch (requestError) {
+      setAssetPreparationState("failed", force ? "outline-regenerate" : "outline-initial");
       setError(requestError instanceof Error ? requestError.message : "大纲生成失败");
     } finally {
       setLoadingOutline(false);
@@ -47,38 +88,96 @@ export function OutlineExplorer() {
   };
 
   useEffect(() => {
+    const syncDocuments = async () => {
+      try {
+        const latestDocuments = await api.listDocuments();
+        setDocuments(latestDocuments);
+      } catch {
+        // Keep existing cache if the document sync check fails.
+      }
+    };
+    void syncDocuments();
+  }, [setDocuments]);
+
+  useEffect(() => {
+    const docsFingerprint = documents.map((item) => item.id).join("|");
+    if (
+      documents.length > 0 &&
+      chapters.length > 0 &&
+      chapters.length < documents.length &&
+      mismatchRefreshFingerprintRef.current !== docsFingerprint
+    ) {
+      mismatchRefreshFingerprintRef.current = docsFingerprint;
+      void refreshOutline(true);
+      return;
+    }
+    if (!chapters.length && !initialOutlineRequestedRef.current) {
+      initialOutlineRequestedRef.current = true;
+      void refreshOutline(true);
+      return;
+    }
     void refreshOutline();
-  }, []);
+  }, [chapters.length, documents, outline, progress, selectedChapterId]);
 
   useEffect(() => {
     if (!activeChapterId) {
+      setContent(null);
+      loadingChapterIdRef.current = "";
+      return;
+    }
+    const cachedContent = chapterContentCache[activeChapterId];
+    if (cachedContent) {
+      setContent(cachedContent);
+      markChapterOpened(cachedContent.chapterId, cachedContent.title);
+      setLoadingContent(false);
+      loadingChapterIdRef.current = "";
+      if (assetPreparationStatus !== "ready") {
+        setAssetPreparationState("ready", "chapter-cache");
+      }
+      return;
+    }
+    if (loadingChapterIdRef.current === activeChapterId) {
       return;
     }
     const loadContent = async () => {
       try {
+        loadingChapterIdRef.current = activeChapterId;
         setLoadingContent(true);
+        setContent(null);
         setError("");
+        setAssetPreparationState("preparing", "chapter-content");
         const result = await api.getChapterContent(activeChapterId);
         setContent(result);
+        cacheChapterContent(result);
+        markChapterOpened(result.chapterId, result.title);
+        setAssetPreparationState("ready", "chapter-cache");
       } catch (requestError) {
+        setAssetPreparationState("failed", "chapter-content");
         setError(requestError instanceof Error ? requestError.message : "章节学习内容加载失败");
       } finally {
+        loadingChapterIdRef.current = "";
         setLoadingContent(false);
       }
     };
     void loadContent();
-  }, [activeChapterId]);
+  }, [activeChapterId, assetPreparationStatus, cacheChapterContent, chapterContentCache, markChapterOpened, setAssetPreparationState]);
 
   return (
     <div className="grid gap-5 xl:grid-cols-[360px_1fr]">
       <SectionCard title="自动课程大纲" description="基于知识库内容归纳章、节两级结构，支持快速定位学习内容。">
         <div className="mb-4 flex items-center justify-between">
           <span className="text-xs text-slate-400">
-            {loadingOutline ? "正在生成大纲..." : chapters.length ? `已生成 ${chapters.length} 个章节` : "暂无可用章节"}
+            {loadingOutline
+              ? "正在重新生成大纲..."
+              : assetPreparationStatus === "preparing"
+                ? "系统正在后台准备大纲和章节内容..."
+                : chapters.length
+                  ? `已生成 ${chapters.length} 个章节`
+                  : "暂无可用章节"}
           </span>
           <button
             type="button"
-            onClick={() => void refreshOutline()}
+            onClick={() => void refreshOutline(true)}
             className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-2 text-xs text-slate-200 transition hover:bg-white/10"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -120,14 +219,14 @@ export function OutlineExplorer() {
                     <div className="flex gap-2">
                       <button
                         type="button"
-                        onClick={() => updateProgress(chapter.id, "in_progress")}
+                        onClick={() => updateProgress(chapter.id, "in_progress", chapter.title)}
                         className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-200 transition hover:bg-white/10"
                       >
                         标记学习中
                       </button>
                       <button
                         type="button"
-                        onClick={() => updateProgress(chapter.id, "completed")}
+                        onClick={() => updateProgress(chapter.id, "completed", chapter.title)}
                         className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-950 transition hover:bg-emerald-100"
                       >
                         标记完成
@@ -139,7 +238,9 @@ export function OutlineExplorer() {
             })}
           {!loadingOutline && !chapters.length ? (
             <div className="rounded-[24px] border border-white/10 bg-black/20 p-4 text-sm leading-6 text-slate-300">
-              请先在知识库页面上传课程资料，再回到这里生成真实课程大纲。
+              {assetPreparationStatus === "preparing"
+                ? "系统正在后台提前准备章节大纲，请稍等片刻后再进入，本页不会现场重新生成。"
+                : "请先在知识库页面上传课程资料，再等待系统后台准备真实课程大纲。"}
             </div>
           ) : null}
         </div>
@@ -166,7 +267,7 @@ export function OutlineExplorer() {
                 </div>
               </div>
               <div className="mt-4 text-xs text-slate-300">
-                生成方式：{content.source === "ollama" ? "Ollama 本地模型" : "本地规则兜底"}
+                生成方式：{content.source === "deepseek" ? "DeepSeek API" : "本地规则兜底"}
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
                 {content.highlights.map((item) => (
@@ -188,7 +289,10 @@ export function OutlineExplorer() {
           </>
         ) : (
           <div className="rounded-[24px] border border-white/10 bg-black/20 p-5 text-sm leading-6 text-slate-300">
-            {error || "请选择左侧章节后查看学习内容。"}
+            {error ||
+              (assetPreparationStatus === "preparing"
+                ? "系统正在后台提前准备该章节学习内容，准备完成后再次进入即可直接查看。"
+                : "请选择左侧章节后查看学习内容。")}
           </div>
         )}
       </SectionCard>

@@ -283,7 +283,7 @@ def _sanitize_llm_question(
         if answer not in {"正确", "错误"}:
             return None
         return QuizQuestion(
-            id=f"{chapter_id}-{difficulty}-ollama-{index}",
+            id=f"{chapter_id}-{difficulty}-deepseek-{index}",
             chapter_id=chapter_id,
             difficulty=difficulty,
             type="true_false",
@@ -303,7 +303,7 @@ def _sanitize_llm_question(
     if len({_normalize_signature(option) for option in options}) != 4:
         return None
     return QuizQuestion(
-        id=f"{chapter_id}-{difficulty}-ollama-{index}",
+        id=f"{chapter_id}-{difficulty}-deepseek-{index}",
         chapter_id=chapter_id,
         difficulty=difficulty,
         type="single_choice",
@@ -412,17 +412,11 @@ def generate_quiz(
         questions.append(question)
         if len(questions) >= question_count:
             return questions
-
-    fallback_questions = build_fallback_quiz(chapter_id, chapter_title, difficulty, question_count, context_text)
-    for question in fallback_questions:
-        signature = _question_signature(question)
-        if signature in signatures:
-            continue
-        signatures.add(signature)
-        questions.append(question)
-        if len(questions) >= question_count:
-            break
-    return questions[:question_count]
+    if questions:
+        raise ValueError(
+            f"本次仅生成了 {len(questions)} 道合格题目，未达到要求的 {question_count} 道。请重试，或检查 DeepSeek 模型与提示词配置。"
+        )
+    raise ValueError("DeepSeek 未生成可用题目。请重试，或检查 API Key、模型名称与资料内容后再生成。")
 
 
 def score_quiz(questions: list[QuizQuestion], answers: dict[str, str]) -> dict[str, object]:

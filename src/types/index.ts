@@ -42,7 +42,7 @@ export interface ChapterContent {
     heading: string;
     content: string;
   }>;
-  source?: "ollama" | "fallback";
+  source?: "deepseek" | "fallback";
 }
 
 export interface ProgressRecord {
@@ -50,6 +50,7 @@ export interface ProgressRecord {
   title: string;
   status: ChapterStatus;
   updatedAt: string;
+  lastOpenedAt?: string;
 }
 
 export interface QuizQuestion {
@@ -87,6 +88,7 @@ export interface MistakeItem {
   chapterId: string;
   chapterTitle: string;
   difficulty: QuizDifficulty;
+  questionSnapshot?: QuizQuestion;
   wrongCount: number;
   correctCount: number;
   latestAccuracy: number;

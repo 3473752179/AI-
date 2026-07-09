@@ -14,10 +14,11 @@ USERS_FILE = STATE_DIR / "users.json"
 DOCS_FILE = STATE_DIR / "documents.json"
 QUIZ_FILE = STATE_DIR / "quiz.json"
 
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
-OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "120"))
-OLLAMA_ENABLED = os.getenv("OLLAMA_ENABLED", "true").strip().lower() not in {"0", "false", "no"}
+DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "").strip()
+DEEPSEEK_TIMEOUT = int(os.getenv("DEEPSEEK_TIMEOUT", "120"))
+DEEPSEEK_ENABLED = os.getenv("DEEPSEEK_ENABLED", "true").strip().lower() not in {"0", "false", "no"}
 
 
 def ensure_storage_dirs() -> None:

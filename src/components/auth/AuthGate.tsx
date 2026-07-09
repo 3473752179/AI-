@@ -20,7 +20,6 @@ export function AuthGate() {
   const [displayName, setDisplayName] = useState("课程实验同学");
   const [password, setPassword] = useState("123456");
   const [message, setMessage] = useState("可直接使用演示账号 `student / 123456` 登录。");
-  const [previousFrame, setPreviousFrame] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const title = useMemo(() => (isRegisterMode ? "创建本地学习账号" : "欢迎进入 AI 学习助手"), [isRegisterMode]);
@@ -29,6 +28,54 @@ export function AuthGate() {
     startCamera();
     return () => stopCamera();
   }, [startCamera, stopCamera]);
+
+  const captureLivenessFrames = async () => {
+    const waits = [0, 350, 350, 350];
+    const frames: string[] = [];
+    setFaceHint("请先保持正视镜头，然后做一次明显眨眼或轻微点头，系统会连续采样。");
+    for (let index = 0; index < waits.length; index += 1) {
+      if (waits[index] > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, waits[index]));
+      }
+      const frame = captureFrame();
+      if (!frame) {
+        throw new Error("摄像头连续采样失败，请保持正视镜头后重试。");
+      }
+      frames.push(frame);
+    }
+    return frames;
+  };
+
+  const buildLivenessPairs = (frames: string[]) => {
+    const pairs: Array<{ currentFrame: string; previousFrame: string }> = [];
+    for (let index = 1; index < frames.length; index += 1) {
+      pairs.push({ previousFrame: frames[index - 1], currentFrame: frames[index] });
+    }
+    if (frames.length >= 3) {
+      pairs.push({ previousFrame: frames[0], currentFrame: frames[2] });
+      pairs.push({ previousFrame: frames[1], currentFrame: frames[3] });
+    }
+    return pairs;
+  };
+
+  const runFaceActionWithPairs = async <T,>(
+    pairs: Array<{ currentFrame: string; previousFrame: string }>,
+    action: (currentFrame: string, previousFrame: string) => Promise<T>,
+  ) => {
+    let lastError: unknown = null;
+    for (let index = 0; index < pairs.length; index += 1) {
+      const pair = pairs[index];
+      try {
+        return await action(pair.currentFrame, pair.previousFrame);
+      } catch (error) {
+        lastError = error;
+        if (!(error instanceof Error) || !error.message.includes("活体检测失败")) {
+          throw error;
+        }
+      }
+    }
+    throw lastError ?? new Error("未捕捉到有效眨眼过程，请保持正视镜头，先睁眼半秒，再明显眨一次眼后重试。");
+  };
 
   if (activeUser) {
     return <Navigate to="/dashboard" replace />;
@@ -152,22 +199,21 @@ export function AuthGate() {
               <div className="mt-4 overflow-hidden rounded-[24px] border border-white/10 bg-black/30">
                 <video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full object-cover" />
               </div>
-              <p className="mt-3 text-xs text-slate-200">{cameraError || (isReady ? "摄像头已连接，请正视镜头并轻微移动头部完成活体检测。" : "正在初始化摄像头...")}</p>
+              <p className="mt-3 text-xs text-slate-200">{cameraError || (isReady ? "摄像头已连接，请先保持正视镜头，再明显眨眼或轻微点头，系统会连续抓取多帧进行活体检测。" : "正在初始化摄像头...")}</p>
               <div className="mt-4 flex flex-col gap-3 md:flex-row">
                 <button
                   type="button"
                   onClick={async () => {
                     try {
                       setSubmitting(true);
-                      const frame = captureFrame();
-                      if (!frame) {
-                        setMessage("未能获取摄像头画面，请检查浏览器权限。");
-                        return;
-                      }
+                      const frames = await captureLivenessFrames();
+                      const pairs = buildLivenessPairs(frames);
                       const targetUser = activeUser ?? (await api.login(username, password)).user;
-                      await api.registerFace(targetUser.id, frame);
-                      setPreviousFrame(frame);
-                      setMessage("已完成真实人脸模板注册，可继续使用人脸登录。");
+                      await runFaceActionWithPairs(pairs, (currentFrame, previousFrame) =>
+                        api.registerFace(targetUser.id, currentFrame, previousFrame),
+                      );
+                      setFaceHint("活体检测通过，人脸模板已保存。");
+                      setMessage("已完成人脸注册，后续切换账号后也可以使用真人刷脸登录。");
                     } catch (error) {
                       setMessage(error instanceof Error ? error.message : "人脸注册失败");
                     } finally {
@@ -185,13 +231,11 @@ export function AuthGate() {
                   onClick={async () => {
                     try {
                       setSubmitting(true);
-                      const frame = captureFrame();
-                      if (!frame) {
-                        setFaceHint("未能获取摄像头画面，请先允许浏览器访问摄像头。");
-                        return;
-                      }
-                      const response = await api.loginFace(frame, previousFrame || undefined);
-                      setPreviousFrame(frame);
+                      const frames = await captureLivenessFrames();
+                      const pairs = buildLivenessPairs(frames);
+                      const response = await runFaceActionWithPairs(pairs, (currentFrame, previousFrame) =>
+                        api.loginFace(currentFrame, previousFrame),
+                      );
                       setActiveUser(response.user);
                       navigate("/dashboard");
                     } catch (error) {

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections import defaultdict
 from typing import Iterable
 
 from api.app.schemas.models import ChapterStudyContent, KnowledgeDocument, OutlineNode, StudyPage
@@ -15,49 +14,70 @@ def chunk_text(text: str, chunk_size: int = 60) -> list[str]:
 
 
 def _collect_context(documents: list[KnowledgeDocument], max_chars: int = 6000) -> str:
+    if not documents:
+        return ""
+
     merged: list[str] = []
-    current_size = 0
-    for document in documents:
-        block = f"文档标题：{document.file_name}\n文档内容：{document.content.strip()}\n"
-        if current_size + len(block) > max_chars:
-            remain = max_chars - current_size
-            if remain > 80:
-                merged.append(block[:remain])
-            break
-        merged.append(block)
-        current_size += len(block)
-    return "\n\n".join(merged).strip()
+    doc_count = max(1, len(documents))
+    # Spread context budget across all documents so a single oversized file
+    # does not crowd out the rest of the knowledge base.
+    per_doc_budget = max(400, max_chars // doc_count)
+
+    for index, document in enumerate(documents, start=1):
+        title = document.file_name.strip() or "未命名文档"
+        content = " ".join(document.content.strip().split())
+        if not content:
+            continue
+        excerpt = content[:per_doc_budget]
+        merged.append(f"[文档{index}] 文档标题：{title}\n文档内容：{excerpt}")
+
+    combined = "\n\n".join(merged).strip()
+    return combined[:max_chars]
+
+
+def _document_stem(file_name: str) -> str:
+    cleaned = file_name.strip()
+    if "." in cleaned:
+        cleaned = cleaned.rsplit(".", 1)[0]
+    return cleaned or "课程资料"
+
+
+def chapter_id_for_document(document_id: str) -> str:
+    return f"chapter-{document_id}"
 
 
 def build_outline(documents: Iterable[KnowledgeDocument]) -> list[OutlineNode]:
-    grouped: dict[str, list[KnowledgeDocument]] = defaultdict(list)
-    for document in documents:
-        grouped[document.file_type.lower()].append(document)
-
+    document_list = list(documents)
     outline: list[OutlineNode] = []
-    counter = 1
-    for file_type, docs in grouped.items():
-        chapter_id = f"chapter-{counter}"
-        titles = "、".join(doc.file_name for doc in docs)
+    for counter, document in enumerate(document_list, start=1):
+        chapter_id = chapter_id_for_document(document.id)
+        chapter_title = _document_stem(document.file_name)
+        normalized_content = " ".join((document.content or document.summary or chapter_title).split())
+        section_chunks = chunk_text(normalized_content, 140)
+        if len(section_chunks) < 2:
+            section_chunks = [
+                normalized_content[:140] or "课程重点概览",
+                normalized_content[140:280] or document.summary or "关键知识补充",
+            ]
+
         outline.append(
             OutlineNode(
                 id=chapter_id,
-                title=f"第 {counter} 章 {file_type.upper()} 课程资料梳理",
+                title=f"第 {counter} 章 {chapter_title}",
                 level="chapter",
-                summary=f"围绕 {titles} 提炼的课程知识概览。",
+                summary=document.summary[:120] or f"围绕《{document.file_name}》整理的课程知识概览。",
             )
         )
-        for section_index, doc in enumerate(docs, start=1):
+        for section_index, section_content in enumerate(section_chunks[:4], start=1):
             outline.append(
                 OutlineNode(
                     id=f"{chapter_id}-section-{section_index}",
-                    title=f"{counter}.{section_index} {doc.file_name}",
+                    title=f"{counter}.{section_index} {chapter_title} 要点 {section_index}",
                     level="section",
                     parent_id=chapter_id,
-                    summary=doc.content[:36],
+                    summary=section_content[:60] or f"{chapter_title} 的关键知识点整理。",
                 )
             )
-        counter += 1
     return outline
 
 
@@ -71,8 +91,9 @@ def generate_outline(documents: Iterable[KnowledgeDocument]) -> list[OutlineNode
 1. 只输出 JSON 数组，不要输出解释。
 2. JSON 数组中的每一项是一个章节对象，格式为：
    {{"title":"第 1 章 xxx","summary":"章节概述","sections":[{{"title":"1.1 xxx","summary":"小节概述"}}]}}
-3. 至少生成 2 个章节；每个章节至少 2 个小节。
-4. 标题要逻辑清晰，适合作为课程学习大纲。
+3. 必须严格按文档顺序输出，当前共有 {len(document_list)} 份文档，就输出 {len(document_list)} 个章节，不能合并文档，不能打乱顺序。
+4. 每个章节对应一份文档，每个章节至少 2 个小节。
+5. 标题要逻辑清晰，适合作为课程学习大纲。
 
 课程资料：
 {_collect_context(document_list)}
@@ -81,12 +102,15 @@ def generate_outline(documents: Iterable[KnowledgeDocument]) -> list[OutlineNode
     if not isinstance(payload, list):
         return build_outline(document_list)
     outline: list[OutlineNode] = []
+    if len(payload) != len(document_list):
+        return build_outline(document_list)
     for chapter_index, chapter in enumerate(payload, start=1):
         if not isinstance(chapter, dict):
             continue
+        source_document = document_list[chapter_index - 1]
         chapter_title = str(chapter.get("title") or f"第 {chapter_index} 章 课程主题")
         chapter_summary = str(chapter.get("summary") or "根据课程资料生成的章节概述。")
-        chapter_id = f"chapter-{chapter_index}"
+        chapter_id = chapter_id_for_document(source_document.id)
         outline.append(
             OutlineNode(
                 id=chapter_id,
@@ -110,6 +134,9 @@ def generate_outline(documents: Iterable[KnowledgeDocument]) -> list[OutlineNode
                     summary=str(section.get("summary") or "根据课程资料提炼的小节摘要。"),
                 )
             )
+    chapter_count = len([item for item in outline if item.level == "chapter"])
+    if chapter_count != len(document_list):
+        return build_outline(document_list)
     return outline or build_outline(document_list)
 
 
@@ -155,7 +182,7 @@ def build_chapter_content(
                 summary=str(payload.get("summary") or chapter_summary or "已根据知识库生成章节学习内容。"),
                 highlights=highlights,
                 pages=pages,
-                source="ollama",
+                source="deepseek",
             )
     fallback_chunks = chunk_text(normalized_context or chapter_summary or chapter_title, 140)
     fallback_pages = [

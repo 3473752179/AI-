@@ -2,31 +2,14 @@ from __future__ import annotations
 
 import json
 import re
-from functools import lru_cache
 from typing import Any
 
-from api.app.config import OLLAMA_BASE_URL, OLLAMA_ENABLED, OLLAMA_MODEL, OLLAMA_TIMEOUT
+import httpx
 
-try:
-    from langchain_ollama import ChatOllama
-except ImportError:  # pragma: no cover - optional dependency for local LLM mode
-    ChatOllama = None
+from api.app.config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_ENABLED, DEEPSEEK_MODEL, DEEPSEEK_TIMEOUT
 
 
 JSON_BLOCK_RE = re.compile(r"```(?:json)?\s*(.*?)```", re.DOTALL)
-
-
-@lru_cache(maxsize=1)
-def get_chat_model() -> Any | None:
-    if not OLLAMA_ENABLED or ChatOllama is None:
-        return None
-    return ChatOllama(
-        model=OLLAMA_MODEL,
-        base_url=OLLAMA_BASE_URL,
-        temperature=0.3,
-        num_predict=1200,
-        timeout=OLLAMA_TIMEOUT,
-    )
 
 
 def _extract_json_block(raw_text: str) -> str:
@@ -43,15 +26,40 @@ def _extract_json_block(raw_text: str) -> str:
 
 
 def invoke_json(prompt: str) -> Any | None:
-    chat_model = get_chat_model()
-    if chat_model is None:
+    if not llm_ready():
         return None
+    endpoint = f"{DEEPSEEK_BASE_URL.rstrip('/')}/chat/completions"
+    payload = {
+        "model": DEEPSEEK_MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": "你是 AI 学习助手的后端生成服务。请严格按用户要求输出结构化 JSON，不要输出多余说明。",
+            },
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.3,
+    }
     try:
-        response = chat_model.invoke(prompt)
+        with httpx.Client(timeout=DEEPSEEK_TIMEOUT) as client:
+            response = client.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+            response.raise_for_status()
+            data = response.json()
     except Exception:
         return None
-    content = getattr(response, "content", str(response))
-    payload = _extract_json_block(content)
+    content = (
+        data.get("choices", [{}])[0]
+        .get("message", {})
+        .get("content", "")
+    )
+    payload = _extract_json_block(str(content))
     try:
         return json.loads(payload)
     except json.JSONDecodeError:
@@ -59,4 +67,4 @@ def invoke_json(prompt: str) -> Any | None:
 
 
 def llm_ready() -> bool:
-    return get_chat_model() is not None
+    return DEEPSEEK_ENABLED and bool(DEEPSEEK_API_KEY)

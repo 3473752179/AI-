@@ -13,8 +13,10 @@ import {
 } from "@/data/mock";
 import type {
   ChapterStatus,
+  ChapterContent,
   KnowledgeDocument,
   MistakeItem,
+  OutlineNode,
   ProgressRecord,
   QuizDifficulty,
   QuizQuestion,
@@ -29,6 +31,11 @@ interface AppState {
   voiceEnabled: boolean;
   faceHint: string;
   documents: KnowledgeDocument[];
+  outline: OutlineNode[];
+  chapterContentCache: Record<string, ChapterContent>;
+  questionBankCache: QuizQuestion[];
+  assetPreparationStatus: "idle" | "preparing" | "ready" | "failed";
+  assetPreparationSource: string;
   progress: ProgressRecord[];
   lastVoiceCommand: VoiceCommandResult | null;
   currentQuizQuestionIds: string[];
@@ -39,6 +46,13 @@ interface AppState {
   usersCount: number;
   setActiveUser: (user: UserProfile | null) => void;
   setDocuments: (documents: KnowledgeDocument[]) => void;
+  setOutlineCache: (outline: OutlineNode[]) => void;
+  cacheChapterContent: (content: ChapterContent) => void;
+  clearChapterContentCache: () => void;
+  setQuestionBankCache: (questions: QuizQuestion[]) => void;
+  mergeQuestionBankCache: (questions: QuizQuestion[]) => QuizQuestion[];
+  clearQuestionBankCache: () => void;
+  setAssetPreparationState: (status: "idle" | "preparing" | "ready" | "failed", source?: string) => void;
   setLastVoiceCommand: (result: VoiceCommandResult | null) => void;
   login: (username: string, password: string) => boolean;
   registerAccount: (username: string, displayName: string, password: string) => void;
@@ -48,9 +62,11 @@ interface AppState {
   toggleVoice: () => void;
   addKnowledgeFiles: (files: File[]) => void;
   deleteDocument: (id: string) => void;
-  updateProgress: (chapterId: string, status: ChapterStatus) => void;
+  updateProgress: (chapterId: string, status: ChapterStatus, title?: string) => void;
   resetProgress: () => void;
   selectChapter: (chapterId: string) => void;
+  markChapterOpened: (chapterId: string, title: string) => void;
+  syncProgressWithOutline: (chapters: OutlineNode[]) => void;
   configureQuiz: (
     chapterId: string,
     difficulty: QuizDifficulty,
@@ -59,7 +75,8 @@ interface AppState {
     type: QuizQuestionType | "mixed",
   ) => void;
   submitQuiz: (answers: Record<string, string>, elapsedSeconds: number) => { score: number; total: number; wrongIds: string[] };
-  retryMistake: (questionId: string, correct: boolean) => void;
+  retryMistake: (questionId: string, correct: boolean) => MistakeItem[];
+  deleteMistake: (questionId: string) => MistakeItem[];
   runVoiceCommand: (transcript: string) => VoiceCommandResult;
 }
 
@@ -73,6 +90,33 @@ const setStored = (key: string, value: unknown) => {
 };
 
 const chunkCountFromName = (fileName: string) => Math.max(4, Math.min(18, Math.floor(fileName.length * 1.4)));
+const MISTAKE_TREND_KEY = "ai-helper-mistake-trend";
+const PROGRESS_KEY = "ai-helper-progress";
+const OUTLINE_KEY = "ai-helper-outline";
+const CHAPTER_CONTENT_CACHE_KEY = "ai-helper-chapter-content-cache";
+const QUESTION_BANK_KEY = "ai-helper-question-bank";
+const ASSET_PREPARATION_STATUS_KEY = "ai-helper-asset-preparation-status";
+const ASSET_PREPARATION_SOURCE_KEY = "ai-helper-asset-preparation-source";
+const buildDocumentsFingerprint = (documents: KnowledgeDocument[]) =>
+  documents
+    .map((item) => `${item.id}|${item.fileName}|${item.uploadedAt ?? item.uploaded_at ?? ""}`)
+    .join("||");
+
+const buildMistakeTrendPoint = (items: MistakeItem[]) => {
+  const accuracy = items.length
+    ? Math.round(items.reduce((sum, item) => sum + item.latestAccuracy, 0) / items.length)
+    : 0;
+  return {
+    label: new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }),
+    accuracy,
+  };
+};
+
+const appendMistakeTrend = (items: MistakeItem[]) => {
+  const history = getStored<Array<{ label: string; accuracy: number }>>(MISTAKE_TREND_KEY, []);
+  const nextHistory = [...history, buildMistakeTrendPoint(items)].slice(-8);
+  setStored(MISTAKE_TREND_KEY, nextHistory);
+};
 
 export const useAppStore = create<AppState>((set, get) => ({
   activeUser: getStored<UserProfile | null>("ai-helper-user", null),
@@ -80,21 +124,89 @@ export const useAppStore = create<AppState>((set, get) => ({
   voiceEnabled: getStored<boolean>("ai-helper-voice", true),
   faceHint: "请正视摄像头，完成眨眼动作后点击“保存人脸模板”。",
   documents: getStored("ai-helper-docs", seedDocuments),
-  progress: getStored("ai-helper-progress", seedProgress),
+  outline: getStored(OUTLINE_KEY, [] as OutlineNode[]),
+  chapterContentCache: getStored(CHAPTER_CONTENT_CACHE_KEY, {} as Record<string, ChapterContent>),
+  questionBankCache: getStored(QUESTION_BANK_KEY, [] as QuizQuestion[]),
+  assetPreparationStatus: getStored<AppState["assetPreparationStatus"]>(ASSET_PREPARATION_STATUS_KEY, "idle"),
+  assetPreparationSource: getStored<string>(ASSET_PREPARATION_SOURCE_KEY, ""),
+  progress: getStored(PROGRESS_KEY, seedProgress),
   lastVoiceCommand: null,
   currentQuizQuestionIds: seedQuestions.slice(0, 5).map((item) => item.id),
   currentQuizChapterId: "chapter-1",
   currentQuizDifficulty: "medium",
   quizTimeLimitSeconds: 300,
-  selectedChapterId: "chapter-2",
+  selectedChapterId: "",
   usersCount: getStored<UserProfile[]>("ai-helper-users", [seedUser]).length,
   setActiveUser: (user) => {
     setStored("ai-helper-user", user);
     set({ activeUser: user });
   },
   setDocuments: (documents) => {
+    const currentFingerprint = buildDocumentsFingerprint(get().documents);
+    const nextFingerprint = buildDocumentsFingerprint(documents);
     setStored("ai-helper-docs", documents);
+    if (currentFingerprint !== nextFingerprint) {
+      setStored(OUTLINE_KEY, []);
+      setStored(CHAPTER_CONTENT_CACHE_KEY, {});
+      setStored(QUESTION_BANK_KEY, []);
+      setStored(ASSET_PREPARATION_STATUS_KEY, "idle");
+      setStored(ASSET_PREPARATION_SOURCE_KEY, "");
+      set({
+        documents,
+        outline: [],
+        chapterContentCache: {},
+        questionBankCache: [],
+        assetPreparationStatus: "idle",
+        assetPreparationSource: "",
+        selectedChapterId: "",
+      });
+      return;
+    }
     set({ documents });
+  },
+  setOutlineCache: (outline) => {
+    setStored(OUTLINE_KEY, outline);
+    set({ outline });
+  },
+  cacheChapterContent: (content) => {
+    const nextCache = {
+      ...get().chapterContentCache,
+      [content.chapterId]: content,
+    };
+    setStored(CHAPTER_CONTENT_CACHE_KEY, nextCache);
+    set({ chapterContentCache: nextCache });
+  },
+  clearChapterContentCache: () => {
+    setStored(CHAPTER_CONTENT_CACHE_KEY, {});
+    set({ chapterContentCache: {} });
+  },
+  setQuestionBankCache: (questions) => {
+    setStored(QUESTION_BANK_KEY, questions);
+    set({ questionBankCache: questions });
+  },
+  mergeQuestionBankCache: (questions) => {
+    const merged = [...get().questionBankCache];
+    questions.forEach((item) => {
+      const foundIndex = merged.findIndex((existing) => existing.id === item.id);
+      if (foundIndex >= 0) {
+        merged[foundIndex] = item;
+      } else {
+        merged.push(item);
+      }
+    });
+    setStored(QUESTION_BANK_KEY, merged);
+    set({ questionBankCache: merged });
+    return merged;
+  },
+  clearQuestionBankCache: () => {
+    setStored(QUESTION_BANK_KEY, []);
+    set({ questionBankCache: [] });
+  },
+  setAssetPreparationState: (status, source) => {
+    const nextSource = source ?? get().assetPreparationSource;
+    setStored(ASSET_PREPARATION_STATUS_KEY, status);
+    setStored(ASSET_PREPARATION_SOURCE_KEY, nextSource);
+    set({ assetPreparationStatus: status, assetPreparationSource: nextSource });
   },
   setLastVoiceCommand: (result) => set({ lastVoiceCommand: result }),
   login: (username, password) => {
@@ -176,7 +288,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     setStored("ai-helper-docs", docs);
     set({ documents: docs });
   },
-  updateProgress: (chapterId, status) => {
+  updateProgress: (chapterId, status, title) => {
     const current = get().progress;
     const exists = current.some((item) => item.chapterId === chapterId);
     const next = exists
@@ -187,20 +299,67 @@ export const useAppStore = create<AppState>((set, get) => ({
           ...current,
           {
             chapterId,
-            title: chapterId,
+            title: title ?? chapterId,
             status,
             updatedAt: new Date().toLocaleString("zh-CN", { hour12: false }),
           },
         ];
-    setStored("ai-helper-progress", next);
+    setStored(PROGRESS_KEY, next);
     set({ progress: next });
   },
   resetProgress: () => {
-    const reset = get().progress.map((item) => ({ ...item, status: "not_started" as const }));
-    setStored("ai-helper-progress", reset);
+    const reset = get().progress.map((item) => ({ ...item, status: "not_started" as const, updatedAt: "" }));
+    setStored(PROGRESS_KEY, reset);
     set({ progress: reset });
   },
   selectChapter: (chapterId) => set({ selectedChapterId: chapterId }),
+  markChapterOpened: (chapterId, title) => {
+    const openedAt = new Date().toISOString();
+    const current = get().progress;
+    const exists = current.some((item) => item.chapterId === chapterId);
+    const next = exists
+      ? current.map((item) =>
+          item.chapterId === chapterId
+            ? {
+                ...item,
+                title,
+                lastOpenedAt: openedAt,
+              }
+            : item,
+        )
+      : [
+          ...current,
+          {
+            chapterId,
+            title,
+            status: "not_started" as const,
+            updatedAt: "",
+            lastOpenedAt: openedAt,
+          },
+        ];
+    setStored(PROGRESS_KEY, next);
+    set({ progress: next });
+  },
+  syncProgressWithOutline: (chapters) => {
+    const chapterEntries = chapters.filter((item) => item.level === "chapter");
+    const chapterMap = new Map(chapterEntries.map((item) => [item.id, item.title]));
+    const nextProgress = get()
+      .progress.filter((item) => chapterMap.has(item.chapterId))
+      .map((item) => ({
+        ...item,
+        title: chapterMap.get(item.chapterId) ?? item.title,
+      }));
+    const nextSelectedChapterId =
+      get().selectedChapterId && chapterMap.has(get().selectedChapterId) ? get().selectedChapterId : (chapterEntries[0]?.id ?? "");
+
+    setStored(PROGRESS_KEY, nextProgress);
+    setStored(OUTLINE_KEY, chapters);
+    set({
+      outline: chapters,
+      progress: nextProgress,
+      selectedChapterId: nextSelectedChapterId,
+    });
+  },
   configureQuiz: (chapterId, difficulty, count, timeLimitSeconds, type) => {
     const filtered = seedQuestions.filter(
       (item) =>
@@ -277,6 +436,14 @@ export const useAppStore = create<AppState>((set, get) => ({
       };
     });
     setStored("ai-helper-mistakes", nextMistakes);
+    appendMistakeTrend(nextMistakes);
+    return nextMistakes;
+  },
+  deleteMistake: (questionId) => {
+    const nextMistakes = getStored<MistakeItem[]>("ai-helper-mistakes", seedMistakes).filter((item) => item.questionId !== questionId);
+    setStored("ai-helper-mistakes", nextMistakes);
+    appendMistakeTrend(nextMistakes);
+    return nextMistakes;
   },
   runVoiceCommand: (transcript) => {
     const normalized = transcript.trim();
@@ -300,4 +467,5 @@ export const chapterContent = seedChapterContent;
 export const questionBank = () => getStored<QuizQuestion[]>("ai-helper-question-bank", seedQuestions);
 export const quizAttempts = () => getStored("ai-helper-attempts", seedAttempts);
 export const mistakeItems = () => getStored("ai-helper-mistakes", seedMistakes);
+export const mistakeTrendHistory = () => getStored<Array<{ label: string; accuracy: number }>>(MISTAKE_TREND_KEY, []);
 export const testReports = () => seedReports;

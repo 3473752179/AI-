@@ -40,7 +40,7 @@ class ChapterStudyContent(BaseModel):
     summary: str
     highlights: list[str]
     pages: list[StudyPage]
-    source: Literal["ollama", "fallback"] = "fallback"
+    source: Literal["deepseek", "fallback"] = "fallback"
 
 
 class ProgressRecord(BaseModel):

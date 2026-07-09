@@ -32,10 +32,10 @@ export const api = {
       body: JSON.stringify({ username, password }),
     });
   },
-  async registerFace(userId: string, imageBase64: string) {
+  async registerFace(userId: string, imageBase64: string, previousImageBase64?: string) {
     return request<{ success: boolean; message: string; vectorSize: number }>("/api/auth/face/register", {
       method: "POST",
-      body: JSON.stringify({ user_id: userId, image_base64: imageBase64 }),
+      body: JSON.stringify({ user_id: userId, image_base64: imageBase64, previous_image_base64: previousImageBase64 ?? null }),
     });
   },
   async loginFace(imageBase64: string, previousImageBase64?: string) {
@@ -83,7 +83,7 @@ export const api = {
       summary: string;
       highlights: string[];
       pages: Array<{ heading: string; content: string }>;
-      source: "ollama" | "fallback";
+      source: "deepseek" | "fallback";
     }>(`/api/study/chapters/${chapterId}`);
     return {
       chapterId: result.chapter_id,
@@ -164,9 +164,14 @@ export const api = {
     } satisfies QuizSubmitResult;
   },
   async voiceCommand(transcript: string) {
-    return request<VoiceCommandResult>("/api/voice/command", {
+    const result = await request<{ transcript: string; reply: string; target_route?: string }>("/api/voice/command", {
       method: "POST",
       body: JSON.stringify({ transcript }),
     });
+    return {
+      transcript: result.transcript,
+      reply: result.reply,
+      targetRoute: result.target_route || "",
+    } satisfies VoiceCommandResult;
   },
 };

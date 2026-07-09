@@ -10,7 +10,7 @@ from api.app.config import UPLOAD_DIR, ensure_storage_dirs
 from api.app.schemas.models import FaceCaptureRequest, FaceLoginRequest, KnowledgeDocument, LoginRequest, QuizGenerateRequest, QuizSubmitRequest, RegisterRequest, VoiceCommandRequest
 from api.app.services.document_parser import parse_document
 from api.app.services.face_service import compare_face_templates, extract_face_template, simple_liveness_from_frames
-from api.app.services.knowledge_service import build_chapter_content, generate_outline as generate_outline_items
+from api.app.services.knowledge_service import build_chapter_content, chapter_id_for_document, generate_outline as generate_outline_items
 from api.app.services.quiz_service import filter_questions, generate_quiz as generate_quiz_items, score_quiz
 from api.app.services.state_service import create_user, delete_document_state, find_user_by_credentials, init_state, list_documents_state, list_progress, list_questions, list_users, now_text, save_document_state, update_face_template, upsert_questions
 from api.app.services.vector_store import delete_document, query_knowledge, upsert_document
@@ -76,6 +76,8 @@ def login(payload: LoginRequest) -> dict[str, object]:
 
 @app.post("/api/auth/face/register")
 def face_register(payload: FaceCaptureRequest) -> dict[str, object]:
+    if not simple_liveness_from_frames(payload.image_base64, payload.previous_image_base64):
+        raise HTTPException(status_code=401, detail="活体检测失败，请正视镜头并按提示完成眨眼动作，照片不能注册")
     template = extract_face_template(payload.image_base64)
     user = update_face_template(payload.user_id, template)
     if not user:
@@ -86,7 +88,7 @@ def face_register(payload: FaceCaptureRequest) -> dict[str, object]:
 @app.post("/api/auth/face/login")
 def face_login(payload: FaceLoginRequest) -> dict[str, object]:
     if not simple_liveness_from_frames(payload.image_base64, payload.previous_image_base64):
-        raise HTTPException(status_code=401, detail="活体检测失败，请尝试眨眼或轻微移动头部")
+        raise HTTPException(status_code=401, detail="活体检测失败，请正视镜头并完成眨眼动作，照片不能登录")
     incoming = extract_face_template(payload.image_base64)
     matched_user = None
     best_distance = 1e9
@@ -120,25 +122,31 @@ async def upload_document(file: UploadFile = File(...)) -> dict[str, object]:
     document_id = f"doc-{uuid4().hex[:10]}"
     target = UPLOAD_DIR / f"{document_id}{suffix}"
     target.write_bytes(await file.read())
-    content = parse_document(target)
-    chunk_count = upsert_document(document_id, file.filename or document_id, content)
-    document = {
-        "id": document_id,
-        "fileName": file.filename,
-        "fileType": suffix.replace(".", "").upper(),
-        "uploadedAt": now_text(),
-        "chunkCount": chunk_count,
-        "indexStatus": "indexed",
-        "summary": (content[:120] + "...") if len(content) > 120 else content,
-        "content": content,
-        "file_name": file.filename,
-        "file_type": suffix.replace(".", ""),
-        "uploaded_at": now_text(),
-        "chunk_count": chunk_count,
-        "index_status": "indexed",
-    }
-    save_document_state(document)
-    return {"success": True, "documentId": document_id, "chunkCount": chunk_count, "message": "上传并索引完成"}
+    try:
+        content = parse_document(target)
+        chunk_count = upsert_document(document_id, file.filename or document_id, content)
+        uploaded_at = now_text()
+        document = {
+            "id": document_id,
+            "fileName": file.filename,
+            "fileType": suffix.replace(".", "").upper(),
+            "uploadedAt": uploaded_at,
+            "chunkCount": chunk_count,
+            "indexStatus": "indexed",
+            "summary": (content[:120] + "...") if len(content) > 120 else content,
+            "content": content,
+            "file_name": file.filename,
+            "file_type": suffix.replace(".", ""),
+            "uploaded_at": uploaded_at,
+            "chunk_count": chunk_count,
+            "index_status": "indexed",
+        }
+        save_document_state(document)
+        return {"success": True, "documentId": document_id, "chunkCount": chunk_count, "message": "上传并索引完成"}
+    except Exception as error:
+        if target.exists():
+            target.unlink()
+        raise HTTPException(status_code=500, detail=f"文件解析或索引失败：{error}") from error
 
 
 @app.delete("/api/knowledge/documents/{document_id}")
@@ -172,6 +180,12 @@ def generate_outline() -> list[dict]:
 @app.get("/api/study/chapters/{chapter_id}")
 def get_chapter_content(chapter_id: str) -> dict[str, object]:
     documents = load_knowledge_documents()
+    source_document = next((document for document in documents if chapter_id == chapter_id_for_document(document.id)), None)
+    if source_document:
+        chapter_title = source_document.file_name.rsplit(".", 1)[0]
+        chapter_summary = source_document.summary or f"围绕《{source_document.file_name}》整理的学习内容。"
+        return build_chapter_content(chapter_id, chapter_title, chapter_summary, source_document.content).model_dump()
+
     outline = generate_outline_items(documents)
     chapter = next((item for item in outline if item.level == "chapter" and item.id == chapter_id), None)
     if not chapter:
@@ -193,6 +207,18 @@ def get_progress() -> list[dict]:
 @app.post("/api/quiz/generate")
 def generate_quiz(payload: QuizGenerateRequest) -> list[dict]:
     documents = load_knowledge_documents()
+    source_document = next((document for document in documents if payload.chapter_id == chapter_id_for_document(document.id)), None)
+    if source_document:
+        chapter_title = source_document.file_name.rsplit(".", 1)[0]
+        context_text = source_document.content or source_document.summary
+        if context_text:
+            try:
+                questions = generate_quiz_items(payload.chapter_id, chapter_title, payload.difficulty, payload.question_count, context_text)
+            except ValueError as error:
+                raise HTTPException(status_code=422, detail=str(error)) from error
+            upsert_questions(questions)
+            return [item.model_dump() for item in questions]
+
     outline = generate_outline_items(documents)
     chapter = next((item for item in outline if item.level == "chapter" and item.id == payload.chapter_id), None)
     chapter_title = chapter.title if chapter else payload.chapter_id
@@ -201,10 +227,13 @@ def generate_quiz(payload: QuizGenerateRequest) -> list[dict]:
     if not context_text:
         context_text = "\n\n".join(document.content for document in documents)
     if context_text:
-        questions = generate_quiz_items(payload.chapter_id, chapter_title, payload.difficulty, payload.question_count, context_text)
+        try:
+            questions = generate_quiz_items(payload.chapter_id, chapter_title, payload.difficulty, payload.question_count, context_text)
+        except ValueError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
         upsert_questions(questions)
     else:
-        questions = filter_questions(list_questions(), payload.chapter_id, payload.difficulty, payload.question_count)
+        raise HTTPException(status_code=422, detail="知识库中暂无可用于大模型出题的内容，请先上传课程资料并完成索引。")
     return [item.model_dump() for item in questions]
 
 

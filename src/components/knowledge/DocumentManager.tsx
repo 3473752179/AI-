@@ -12,6 +12,7 @@ export function DocumentManager() {
   const setDocuments = useAppStore((state) => state.setDocuments);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
 
   const refreshDocuments = async () => {
     const result = await api.listDocuments();
@@ -47,19 +48,34 @@ export function DocumentManager() {
             onChange={async (event) => {
               const files = Array.from(event.target.files ?? []);
               if (files.length) {
+                const errors: string[] = [];
+                let successCount = 0;
                 try {
                   setBusy(true);
+                  setMessage("");
                   for (const file of files) {
-                    await api.uploadDocument(file);
+                    try {
+                      await api.uploadDocument(file);
+                      successCount += 1;
+                    } catch (error) {
+                      errors.push(`${file.name}：${error instanceof Error ? error.message : "上传失败"}`);
+                    }
                   }
                   await refreshDocuments();
+                  if (errors.length) {
+                    setMessage(`成功 ${successCount} 个，失败 ${errors.length} 个。${errors.join("；")}`);
+                  } else {
+                    setMessage(`已成功上传并显示 ${successCount} 个文件。`);
+                  }
                 } finally {
                   setBusy(false);
+                  event.target.value = "";
                 }
               }
             }}
           />
         </div>
+        {message ? <p className="mt-4 text-sm leading-6 text-amber-100">{message}</p> : null}
 
         <div className="mt-5 grid gap-3">
           {supportedFormats.map((format) => (

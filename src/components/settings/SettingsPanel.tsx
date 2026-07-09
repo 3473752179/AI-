@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useSpeechAssistant } from "@/hooks/useSpeechAssistant";
 import { SectionCard } from "@/components/layout/SectionCard";
 import { api } from "@/services/api";
-import { testReports, useAppStore } from "@/store/useAppStore";
+import { useAppStore } from "@/store/useAppStore";
 
 export function SettingsPanel() {
   const navigate = useNavigate();
@@ -13,7 +13,6 @@ export function SettingsPanel() {
   const toggleVoice = useAppStore((state) => state.toggleVoice);
   const setLastVoiceCommand = useAppStore((state) => state.setLastVoiceCommand);
   const faceHint = useAppStore((state) => state.faceHint);
-  const reports = testReports();
   const { supported, listening, startListening, speak } = useSpeechAssistant();
   const [voiceMessage, setVoiceMessage] = useState("可点击下方命令词按钮，或使用浏览器麦克风进行真实语音识别。");
 
@@ -101,25 +100,6 @@ export function SettingsPanel() {
           <p className="mt-3 text-xs text-slate-400">{supported ? "当前浏览器支持 Web Speech API。" : "当前浏览器不支持 Web Speech API，请使用 Chrome 内核浏览器。"}</p>
         </SectionCard>
       </div>
-
-      <SectionCard title="测试中心与报告" description="集中展示单元测试、系统测试与测试总结，方便课程验收与报告撰写。">
-        <div className="grid gap-4">
-          {reports.map((report) => (
-            <div key={report.id} className="rounded-[24px] border border-white/10 bg-black/20 p-5">
-              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-                <div>
-                  <p className="text-base font-semibold text-white">{report.title}</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{report.description}</p>
-                </div>
-                <div className="rounded-[20px] border border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-sm text-emerald-50">
-                  通过率 {report.passRate}
-                </div>
-              </div>
-              <div className="mt-4 text-sm text-slate-400">更新时间：{report.updatedAt}</div>
-            </div>
-          ))}
-        </div>
-      </SectionCard>
     </div>
   );
 }

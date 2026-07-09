@@ -1,24 +1,71 @@
-import { BookMarked, Clock3, Trophy } from "lucide-react";
+import { BookMarked, Clock3, RotateCcw, Trophy } from "lucide-react";
 import { RadialBar, RadialBarChart, ResponsiveContainer } from "recharts";
+import { useMemo } from "react";
 
 import { SectionCard } from "@/components/layout/SectionCard";
 import { useAppStore } from "@/store/useAppStore";
+import type { ProgressRecord } from "@/types";
 import { getCompletedCount, getProgressPercentage, statusLabelMap } from "@/utils/learning";
 
 export function ProgressOverview() {
+  const outline = useAppStore((state) => state.outline);
   const progress = useAppStore((state) => state.progress);
-  const percentage = getProgressPercentage(progress);
-  const completed = getCompletedCount(progress);
-  const current = progress.find((item) => item.status === "in_progress");
+  const resetProgress = useAppStore((state) => state.resetProgress);
+  const chapters = useMemo(() => outline.filter((item) => item.level === "chapter"), [outline]);
+  const hasStudyData = chapters.length > 0 || progress.length > 0;
+
+  const displayProgress = useMemo<ProgressRecord[]>(() => {
+    if (!chapters.length) {
+      return progress;
+    }
+
+    return chapters.map((chapter) => {
+      const matched = progress.find((item) => item.chapterId === chapter.id);
+      if (matched) {
+        return {
+          ...matched,
+          title: chapter.title,
+        };
+      }
+
+      return {
+        chapterId: chapter.id,
+        title: chapter.title,
+        status: "not_started",
+        updatedAt: "",
+      };
+    });
+  }, [chapters, progress]);
+
+  const percentage = getProgressPercentage(displayProgress);
+  const completed = getCompletedCount(displayProgress);
+  const recentOpenedProgress = [...displayProgress]
+    .filter((item) => item.lastOpenedAt)
+    .sort((a, b) => new Date(b.lastOpenedAt ?? "").getTime() - new Date(a.lastOpenedAt ?? "").getTime())[0];
+  const totalChapters = displayProgress.length;
 
   const stats = [
-    { label: "已完成章节", value: `${completed}/${progress.length}`, icon: Trophy },
-    { label: "当前学习", value: current ? current.title : "暂无", icon: BookMarked },
-    { label: "当前状态", value: current ? statusLabelMap[current.status] : "未开始", icon: Clock3 },
+    { label: "已完成章节", value: hasStudyData ? `${completed}/${totalChapters}` : "暂无章节", icon: Trophy },
+    { label: "当前学习", value: recentOpenedProgress?.title ?? "暂无学习记录", icon: BookMarked },
+    {
+      label: "当前状态",
+      value: recentOpenedProgress ? statusLabelMap[recentOpenedProgress.status] : "暂无学习记录",
+      icon: Clock3,
+    },
   ];
 
   return (
     <SectionCard title="学习进度看板" description="支持持久化记录章节状态，并通过图表与状态卡片快速掌握课程进展。">
+      <div className="mb-4 flex items-center justify-end">
+        <button
+          type="button"
+          onClick={resetProgress}
+          className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-xs text-slate-200 transition hover:bg-white/10"
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          重置学习进度
+        </button>
+      </div>
       <div className="grid gap-4 xl:grid-cols-[280px_1fr]">
         <div className="rounded-[24px] border border-emerald-300/20 bg-emerald-300/10 p-4">
           <div className="h-56">

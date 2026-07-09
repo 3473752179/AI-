@@ -318,15 +318,15 @@
       "chapter_id": "chapter-1",
       "difficulty": "medium",
       "type": "single_choice",
-      "stem": "N8n工作流中，如何确保Merge节点正确地将VIP用户和普通用户的处理结果合并？",
+      "stem": "在代码5-9中，GradStudent的构造函数使用了this(studentID, studentName);调用了哪个构造函数？",
       "options": [
-        "通过设置不同的欢迎消息来区分",
-        "使用相同的Set节点进行数据存储",
-        "在Merge节点前添加统一的IF节点",
-        "配置正确的输入连接"
+        "GradStudent的无参构造",
+        "Student的带参构造",
+        "Person的带参构造",
+        "Student的无参构造"
       ],
-      "answer": "配置正确的输入连接",
-      "explanation": "正确地将VIP Set和Normal Set的数据合并到Merge节点，需要确保它们通过正确的路径连接。"
+      "answer": "Student的带参构造",
+      "explanation": "this()语句会调用当前类中定义的第一个不带参数的构造函数，这里是Student的带参构造"
     },
     {
       "id": "chapter-1-medium-ollama-4",
@@ -452,6 +452,874 @@
       ],
       "answer": "错误",
       "explanation": "在挑战难度下，本题考察综合辨析；若忽视“接收包含VIP与普通用户标识的外部数据，构建完整的自动化”，往往会影响最终判断，因此题干说法错误。"
+    },
+    {
+      "id": "chapter-1-medium-fallback-sc-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PPTX 课程资料梳理》的学习场景中，以下哪项对“Override”的理解更合理？",
+      "options": [
+        "把Override看成纯展示概念，不需要考虑应用场景",
+        "认为使用Override时不需要分析上下文和输入输出",
+        "@Override",
+        "认为Override可以脱离前置条件单独理解，不必结合步骤关系"
+      ],
+      "answer": "@Override",
+      "explanation": "本题考察对“Override”作用和使用场景的理解，而不是机械记忆名词。"
+    },
+    {
+      "id": "chapter-1-medium-fallback-tf-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：5.1.3 super关键字（续）",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "资料不仅说明了“关键字”本身，还体现了它与上下文的联系，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-medium-fallback-sc-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在《第 1 章 PPTX 课程资料梳理》的学习场景中，以下哪项对“编译时将岀现如下警告”的理解更合理？",
+      "options": [
+        "认为使用编译时将岀现如下警告时不需要分析上下文和输入输出",
+        "认为编译时将岀现如下警告可以脱离前置条件单独理解，不必结合步骤关系",
+        "编译时将岀现如下警告",
+        "把编译时将岀现如下警告看成纯展示概念，不需要考虑应用场景"
+      ],
+      "answer": "编译时将岀现如下警告",
+      "explanation": "本题考察对“编译时将岀现如下警告”作用和使用场景的理解，而不是机械记忆名词。"
+    },
+    {
+      "id": "chapter-1-medium-fallback-tf-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：等核心节点的实际应用",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "资料不仅说明了“等核心节点的实际应用”本身，还体现了它与上下文的联系，因此该判断成立。"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Java中，如果一个类没有显式指定父类，那么它的默认父类是什么？",
+      "options": [
+        "该类默认继承自Object类，因为Object是所有类的根超类",
+        "该类默认继承自System类，因为System是Java的核心类",
+        "该类默认没有父类，属于独立定义的类",
+        "该类默认继承自Class类，因为Class负责管理类的元数据"
+      ],
+      "answer": "该类默认继承自Object类，因为Object是所有类的根超类",
+      "explanation": "Object类位于java.lang包中，是Java中所有类的超类。如果定义类时未指定父类，则默认父类为Object"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "关于类的组合与继承的复用方式，以下哪项描述正确？",
+      "options": [
+        "组合表示is-a关系，继承表示has-a关系，组合更灵活",
+        "组合表示has-a关系，继承表示is-a关系，组合支持封装",
+        "组合和继承都表示is-a关系，但组合运行效率更高",
+        "组合和继承都表示has-a关系，但继承更易于动态修改"
+      ],
+      "answer": "组合表示has-a关系，继承表示is-a关系，组合支持封装",
+      "explanation": "组合表示对象间has-a包含关系，继承表示is-a父子关系。组合通过接口访问成分对象，支持封装且依赖少"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在类的组合中，新对象访问成分对象的方法是什么？",
+      "options": [
+        "新对象只能通过成分对象的接口来访问其功能",
+        "新对象可以直接访问成分对象的私有属性",
+        "新对象通过继承成分对象的方法来访问功能",
+        "新对象通过复制成分对象的代码来访问功能"
+      ],
+      "answer": "新对象只能通过成分对象的接口来访问其功能",
+      "explanation": "组合复用中，新对象存取成分对象的唯一方法是通过成分对象的接口，成分对象的内部细节对新对象不可见"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：饿汉式单例模式在类加载时就创建实例，因此它是线程安全的，但可能造成内存浪费",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "饿汉式单例在类初始化时创建静态对象，线程安全，但若未使用该对象则造成内存浪费"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "以下关于面向对象三大基本特征的描述，哪项是正确的？",
+      "options": [
+        "封装隐藏内部实现，继承复用现有代码，多态使相同方法在不同对象有不同表现",
+        "封装使子类自动拥有父类属性，继承隐藏内部细节，多态通过接口统一调用",
+        "封装通过覆盖实现多态，继承通过重载实现多态，多态用于隐藏实现",
+        "封装用于动态绑定，继承用于静态绑定，多态用于代码复用"
+      ],
+      "answer": "封装隐藏内部实现，继承复用现有代码，多态使相同方法在不同对象有不同表现",
+      "explanation": "封装隐蔽内部细节，继承自动拥有父类特征，多态指相同方法在不同情形有不同表现形式，通过覆盖和重载实现"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：在Java中，如果一个类没有显式指定父类，它的默认父类是Object类",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "Object是Java中所有类的根类，如果一个类定义时没有使用extends关键字指定父类，则默认继承Object"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：继承复用会破坏封装性，因为基类的实现细节会暴露给子类",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "继承将基类的实现细节暴露给子类，因此破坏了封装性，这是继承复用的一个缺点"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：在Java中，子类可以删除从父类继承来的成员变量或成员方法",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "子类可以重写或扩展父类的成员，但不能删除父类的成员，继承是增加而非减少功能"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在Java中，Object类位于哪个包中？",
+      "options": [
+        "Object类位于java.lang包中，是所有类的超类",
+        "Object类位于java.util包中，是工具类的基类",
+        "Object类位于java.io包中，是输入输出类的基类",
+        "Object类位于java.awt包中，是图形界面类的基类"
+      ],
+      "answer": "Object类位于java.lang包中，是所有类的超类",
+      "explanation": "Object是系统预先定义在java.lang包中的类，是Java中所有类的超类"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在Java继承中，构造方法链的执行顺序是怎样的？",
+      "options": [
+        "先调用子类构造方法，再调用父类构造方法，直到最顶层父类",
+        "先调用最顶层父类构造方法，再依次调用子类构造方法",
+        "只调用子类构造方法，父类构造方法不会被自动调用",
+        "构造方法链的执行顺序由程序员在代码中手动指定"
+      ],
+      "answer": "先调用最顶层父类构造方法，再依次调用子类构造方法",
+      "explanation": "构造子类对象时，会沿着继承链从最顶层父类开始依次调用构造方法，最后才执行子类构造方法体"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-6",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在Java中，如果没有显式调用父类构造方法，编译器会如何处理？",
+      "options": [
+        "编译器会自动将super()作为子类构造方法的第一条语句",
+        "编译器会报错，要求程序员必须显式调用父类构造方法",
+        "编译器会跳过父类构造方法，只执行子类构造方法",
+        "编译器会随机选择一个父类构造方法进行调用"
+      ],
+      "answer": "编译器会自动将super()作为子类构造方法的第一条语句",
+      "explanation": "如果子类构造方法中没有显式调用父类构造方法，编译器会自动插入super()作为第一条语句"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-7",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：组合复用可以在运行时间内动态改变对象之间的组合关系",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "组合复用支持运行时的动态绑定，新对象可以动态引用与成分对象类型相同的对象"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-8",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在面向对象设计中，关于继承和组合的选用原则是什么？",
+      "options": [
+        "尽量多用继承，少用组合，因为继承更简单直接",
+        "尽量多用组合，少用继承，因为组合更灵活且支持封装",
+        "继承和组合可以随意混用，没有明确的选用原则",
+        "在需要复用代码时，必须优先使用继承而不是组合"
+      ],
+      "answer": "尽量多用组合，少用继承，因为组合更灵活且支持封装",
+      "explanation": "组合复用支持封装、依赖少、可动态变化，因此设计原则是多用组合，少用继承"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-9",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在Java中，子类通过继承可以自动获得父类的哪些成员？",
+      "options": [
+        "子类可以自动获得父类的成员变量和成员方法，但静态成员和构造方法除外",
+        "子类可以自动获得父类的所有成员，包括静态成员和构造方法",
+        "子类只能自动获得父类的成员变量，不能获得成员方法",
+        "子类只能自动获得父类的公有成员，私有成员无法继承"
+      ],
+      "answer": "子类可以自动获得父类的成员变量和成员方法，但静态成员和构造方法除外",
+      "explanation": "继承使子类自动拥有父类的成员变量和成员方法，但静态成员和构造方法不被继承"
+    },
+    {
+      "id": "chapter-1-easy-deepseek-10",
+      "chapter_id": "chapter-1",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：继承复用使得基类的实现可以在运行时间内动态改变，从而提供灵活性",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "继承复用的缺点之一是从基类继承而来的实现是静态的，不能在运行时间内改变，因此灵活性不足"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-6",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Java中，Object类是所有类的超类，其作用是什么？",
+      "options": [
+        "Object类只提供toString方法，其他方法需自定义",
+        "Object类是所有Java类的根，提供通用方法如toString和getClass",
+        "Object类只能被显式继承，否则类无法编译",
+        "Object类中的方法必须被所有子类重写"
+      ],
+      "answer": "Object类是所有Java类的根，提供通用方法如toString和getClass",
+      "explanation": "Object位于java.lang包，是所有类的超类，定义了toString、getClass等通用方法"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-7",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "继承复用的一个主要缺点是什么？",
+      "options": [
+        "继承复用使代码难以扩展，因为基类功能有限",
+        "继承复用破坏封装，将基类实现细节暴露给子类",
+        "继承复用导致子类无法添加新功能",
+        "继承复用使子类必须重写所有父类方法"
+      ],
+      "answer": "继承复用破坏封装，将基类实现细节暴露给子类",
+      "explanation": "继承复用暴露基类实现细节给子类，破坏了封装性，这是其主要缺点之一"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-8",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在继承关系中，子类可以如何处理父类的成员？",
+      "options": [
+        "子类只能继承父类成员，不能修改或添加",
+        "子类可以继承、重写父类成员，并添加新成员",
+        "子类可以删除父类成员，以简化功能",
+        "子类只能重写父类方法，不能添加新成员"
+      ],
+      "answer": "子类可以继承、重写父类成员，并添加新成员",
+      "explanation": "子类自动继承父类成员，可重写方法适应新需求，也可添加新成员扩充功能，但不能删除父类成员"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-9",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：在Java继承中，如果父类没有定义构造方法，子类构造方法中必须显式调用super()",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "如果父类没有定义构造方法，编译器会自动创建默认无参构造方法，子类构造方法中若未显式调用，编译器会自动插入super()"
+    },
+    {
+      "id": "chapter-1-medium-deepseek-10",
+      "chapter_id": "chapter-1",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在继承复用中，从基类继承而来的实现具有什么特性？",
+      "options": [
+        "可以在运行时间内动态改变，具有高度灵活性",
+        "是静态的，不能在运行时间内发生改变",
+        "可以根据子类需求自动调整，无需修改",
+        "只能通过重写方法间接改变，但效率较低"
+      ],
+      "answer": "是静态的，不能在运行时间内发生改变",
+      "explanation": "继承复用的缺点之一是继承而来的实现是静态的，无法在运行时改变，缺乏灵活性"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-1",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在Java继承机制中，当子类构造方法未显式调用父类构造方法时，编译器会自动插入哪条语句作为子类构造方法的第一条语句？",
+      "options": [
+        "编译器会自动插入super()作为子类构造方法的第一条语句",
+        "编译器会自动插入this()作为子类构造方法的第一条语句",
+        "编译器会自动插入父类的完整构造方法代码",
+        "编译器会自动插入一个空语句作为子类构造方法的第一条语句"
+      ],
+      "answer": "编译器会自动插入super()作为子类构造方法的第一条语句",
+      "explanation": "根据资料，如果没有显式地调用父类构造方法，编译器会自动地将super()作为子类构造方法的第一条语句，这是构造方法链的默认行为"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-2",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在继承复用中，以下哪一项是破坏封装性的直接原因？",
+      "options": [
+        "继承将基类的实现细节暴露给子类，导致封装被破坏",
+        "继承使得子类无法访问基类的私有成员",
+        "继承要求子类必须重写基类的所有方法",
+        "继承使得基类无法独立修改其内部实现"
+      ],
+      "answer": "继承将基类的实现细节暴露给子类，导致封装被破坏",
+      "explanation": "资料明确指出继承复用的缺点之一是继承破坏封装，因为继承将基类的实现细节暴露给子类，违背了封装原则"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-3",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在Java继承链中，构造方法链的执行顺序是怎样的？",
+      "options": [
+        "从最顶层的父类构造方法开始，依次向下调用到子类构造方法",
+        "从子类构造方法开始，依次向上调用到最顶层的父类构造方法",
+        "所有父类构造方法并行执行，最后执行子类构造方法",
+        "只有子类构造方法执行，父类构造方法由编译器自动忽略"
+      ],
+      "answer": "从最顶层的父类构造方法开始，依次向下调用到子类构造方法",
+      "explanation": "资料说明构造一个子类对象时，子类构造方法会先调用父类构造方法，父类再调用其父类，直到最顶层，因此执行顺序是从顶层父类到子类"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-4",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在继承关系中，子类不能删除父类的成员，这一特性体现了继承的什么特点？",
+      "options": [
+        "继承使得子类自动拥有父类的成员，但不能删除或移除它们",
+        "继承允许子类通过重写来隐藏父类的成员，从而实现删除效果",
+        "继承允许子类通过访问修饰符来限制父类成员的可见性",
+        "继承使得子类可以完全控制父类成员的继承与否"
+      ],
+      "answer": "继承使得子类自动拥有父类的成员，但不能删除或移除它们",
+      "explanation": "资料明确指出子类不能删除父类的成员，这是继承的基本特性，子类只能添加或重写成员，但不能移除继承来的成员"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-5",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在Java中，如果定义一个类时没有指定父类，那么该类的默认父类是什么？",
+      "options": [
+        "该类的默认父类是java.lang.Object类",
+        "该类的默认父类是java.lang.Class类",
+        "该类的默认父类是java.lang.System类",
+        "该类的默认父类是由编译器随机指定的一个类"
+      ],
+      "answer": "该类的默认父类是java.lang.Object类",
+      "explanation": "资料说明Object是Java中所有类的超类，如果在定义一个类时没有指定父类，那么这个类的父类默认为Object"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-6",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在继承复用中，如果基类的实现发生改变，子类的实现也必然需要相应改变，这是继承复用的一个缺点",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "正确",
+      "explanation": "资料明确指出继承复用的缺点之一：如果基类的实现发生改变，那么子类的实现也不得不发生改变，因为子类依赖于基类的实现细节"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-7",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在Java继承链中，构造方法链的执行顺序是从子类构造方法开始，依次向上调用到最顶层的父类构造方法",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "构造方法链的执行顺序是从最顶层的父类构造方法开始，依次向下调用到子类构造方法，而不是从子类向上调用"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-8",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在继承关系中，子类可以重写父类的方法，但以下哪种说法正确描述了方法重写时的查找机制？",
+      "options": [
+        "由父类对象调用方法时，从父类所指向的子类对象开始沿继承链向上查找，直到找到第一个实现",
+        "由父类对象调用方法时，直接从父类开始查找，忽略子类的重写实现",
+        "由子类对象调用方法时，从父类开始向下查找，直到找到最后一个实现",
+        "由子类对象调用方法时，只查找子类自身的实现，不查找父类"
+      ],
+      "answer": "由父类对象调用方法时，从父类所指向的子类对象开始沿继承链向上查找，直到找到第一个实现",
+      "explanation": "资料说明由父类对象调用某个方法时，从父类所指向的子类对象开始沿继承链向上查找此方法的实现，直到找到为止，然后调用首先找到的实现"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-9",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "single_choice",
+      "stem": "在继承复用中，以下哪一项是继承复用的优点？",
+      "options": [
+        "新的实现较为容易，因为基类的大部分功能可通过继承关系自动进入子类",
+        "继承复用提高了系统的灵活性，因为可以在运行时动态改变继承关系",
+        "继承复用完全避免了基类实现变化对子类的影响",
+        "继承复用使得子类可以独立于父类进行修改而不产生任何依赖"
+      ],
+      "answer": "新的实现较为容易，因为基类的大部分功能可通过继承关系自动进入子类",
+      "explanation": "资料明确指出继承复用的优点之一：新的实现较为容易，因为基类的大部分功能可通过继承关系自动进入子类"
+    },
+    {
+      "id": "chapter-1-hard-deepseek-10",
+      "chapter_id": "chapter-1",
+      "difficulty": "hard",
+      "type": "true_false",
+      "stem": "判断题：在Java中，子类可以继承父类的静态成员和构造方法",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "资料明确指出子类自动拥有父类的成员，但静态成员和构造方法除外，因此子类不能继承父类的静态成员和构造方法"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-1",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在智能家居系统中，抽象类SmartHomeAppliance的主要作用是什么？",
+      "options": [
+        "定义所有智能家电的公共接口和属性，并强制子类实现特定方法",
+        "直接创建具体的智能家电对象，如智能空调和智能灯光",
+        "提供所有智能家电的完整实现，无需子类进行任何修改",
+        "仅用于存储品牌和型号信息，不参与任何功能定义"
+      ],
+      "answer": "定义所有智能家电的公共接口和属性，并强制子类实现特定方法",
+      "explanation": "抽象类用于定义公共属性和抽象方法，子类必须重写这些方法，从而实现多态"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-2",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在C++中，虚函数（virtual function）的核心作用是什么？",
+      "options": [
+        "允许通过基类指针或引用调用子类中重写的函数，实现运行时多态",
+        "提高函数的执行速度，减少程序运行时的内存开销",
+        "强制所有子类必须实现该函数，否则编译会报错",
+        "使得基类中的函数不能被任何子类重写，保持功能稳定"
+      ],
+      "answer": "允许通过基类指针或引用调用子类中重写的函数，实现运行时多态",
+      "explanation": "虚函数是实现动态绑定的关键，使得程序在运行时根据对象实际类型调用对应函数"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-3",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：在智能家居系统中，抽象类SmartHomeAppliance可以直接实例化对象",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "抽象类包含纯虚函数，不能直接创建对象，只能作为基类被继承"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-4",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在C++继承中，子类重写父类的虚函数时，函数签名必须满足什么条件？",
+      "options": [
+        "函数名、参数列表和返回类型必须与父类虚函数完全相同",
+        "函数名必须相同，参数列表和返回类型可以任意改变",
+        "只需要函数名相同即可，参数和返回类型无要求",
+        "返回类型必须不同，参数列表必须完全相同"
+      ],
+      "answer": "函数名、参数列表和返回类型必须与父类虚函数完全相同",
+      "explanation": "重写要求函数签名完全一致，否则会成为隐藏而非重写"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-5",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在智能家居系统中，使用抽象类继承的主要好处是什么？",
+      "options": [
+        "提高代码的可扩展性和可维护性，方便增加新的家电类型",
+        "减少代码的编译时间，使程序运行速度更快",
+        "确保所有家电类都有相同的品牌和型号属性",
+        "避免使用任何指针或引用，简化内存管理"
+      ],
+      "answer": "提高代码的可扩展性和可维护性，方便增加新的家电类型",
+      "explanation": "抽象类定义统一接口，新增子类时无需修改已有代码，符合开闭原则"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-6",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：在C++中，静态方法（static method）可以被子类重写实现多态",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "静态方法属于类本身，不支持动态绑定，不能被子类重写，只能被隐藏"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-7",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在智能家居系统中，PerformAction()函数通常被设计为纯虚函数，其目的是什么？",
+      "options": [
+        "强制每个具体家电子类实现自己的动作逻辑，实现多态行为",
+        "让基类提供默认的动作实现，子类可以选择是否重写",
+        "提高函数的调用效率，避免虚函数表带来的性能开销",
+        "使得该函数只能被基类调用，子类无法访问"
+      ],
+      "answer": "强制每个具体家电子类实现自己的动作逻辑，实现多态行为",
+      "explanation": "纯虚函数使类成为抽象类，子类必须提供实现，从而保证多态性"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-8",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在C++中，关于虚函数表（vtable）的描述，正确的是哪一项？",
+      "options": [
+        "每个包含虚函数的类都有一个虚函数表，用于存储虚函数地址",
+        "虚函数表是存储在栈上的，用于加速函数调用",
+        "只有抽象类才有虚函数表，普通类没有",
+        "虚函数表在程序运行时动态生成，每次调用都重新创建"
+      ],
+      "answer": "每个包含虚函数的类都有一个虚函数表，用于存储虚函数地址",
+      "explanation": "虚函数表是编译时生成的静态数组，存储虚函数指针，支持运行时多态"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-9",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "true_false",
+      "stem": "判断题：在智能家居系统中，子类可以继承父类的静态方法，并且可以重写它",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "静态方法可以被继承，但不能被重写，子类中同名静态方法会隐藏父类方法"
+    },
+    {
+      "id": "chapter-2-easy-deepseek-10",
+      "chapter_id": "chapter-2",
+      "difficulty": "easy",
+      "type": "single_choice",
+      "stem": "在C++多态中，通过基类指针调用虚函数时，实际执行的是哪个函数？",
+      "options": [
+        "根据指针实际指向的对象类型，调用对应子类重写的函数",
+        "总是执行基类中定义的虚函数，忽略子类的重写",
+        "根据指针的静态类型，调用基类或子类中参数匹配的函数",
+        "由编译器在编译时决定，与运行时对象类型无关"
+      ],
+      "answer": "根据指针实际指向的对象类型，调用对应子类重写的函数",
+      "explanation": "虚函数通过动态绑定，在运行时根据对象实际类型决定调用哪个函数"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-1",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在继承复用中，基类实现发生改变时，子类也必须随之改变，这主要体现了继承复用的哪个缺点？",
+      "options": [
+        "继承复用破坏了基类的封装性，将实现细节暴露给子类",
+        "从基类继承而来的实现是静态的，运行时无法改变",
+        "基类实现的变化会强制子类实现做出相应调整",
+        "继承复用导致子类无法添加新的属性和方法"
+      ],
+      "answer": "基类实现的变化会强制子类实现做出相应调整",
+      "explanation": "继承复用的缺点之一就是基类实现改变时，子类实现也不得不改变，这体现了继承的脆弱性"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-2",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "分而治之算法的一般步骤中，在分解原问题和解决子问题之后，下一步应该执行什么操作？",
+      "options": [
+        "直接输出子问题的解作为最终结果",
+        "将子问题的解重新组合成原问题的解",
+        "再次分解子问题直到无法分解为止",
+        "比较所有子问题的解并选择最优的一个"
+      ],
+      "answer": "将子问题的解重新组合成原问题的解",
+      "explanation": "分治策略的三个步骤是：分解原问题、递归解决子问题、合并子问题的解得到原问题的解。合并步骤是分治法的关键环节"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-3",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "归并排序算法中，为什么通常假设数组长度n是2的幂来进行复杂度分析？",
+      "options": [
+        "因为只有n是2的幂时归并排序才能正确工作",
+        "为了简化分析，使每次分解都能均匀分成两个规模相等的子问题",
+        "因为计算机内存只能存储2的幂次大小的数据",
+        "为了确保合并步骤中比较次数最少"
+      ],
+      "answer": "为了简化分析，使每次分解都能均匀分成两个规模相等的子问题",
+      "explanation": "假设n是2的幂可以保证每次递归分解都能将数组均匀分成两半，从而得到平衡的递归树，便于推导时间复杂度为O(n log n)"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-4",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "从杠铃增重问题到排序问题的启发中，两两合并策略如何适应问题输入的变化？",
+      "options": [
+        "通过将完整数组直接排序来避免分解步骤",
+        "通过分解输入将完整数组排序问题转化为局部有序子问题",
+        "通过增加比较次数来保证排序的正确性",
+        "通过减少递归深度来降低算法复杂度"
+      ],
+      "answer": "通过分解输入将完整数组排序问题转化为局部有序子问题",
+      "explanation": "杠铃增重问题的输入具有局部有序特点，而排序问题的输入是完整无序数组。通过分解输入，将大数组分解为小数组，递归排序后得到局部有序的子数组，再合并得到全局有序"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-5",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在归并排序的合并过程中，比较两个有序数组当前最小元素时，如果其中一个数组已经全部取完，接下来应该如何处理？",
+      "options": [
+        "停止合并，直接返回已合并的部分作为结果",
+        "将另一个数组中剩余的所有元素依次放入合并结果中",
+        "从已合并的部分中重新选取元素继续比较",
+        "将两个数组重新排序后再进行合并操作"
+      ],
+      "answer": "将另一个数组中剩余的所有元素依次放入合并结果中",
+      "explanation": "当一个数组的元素全部被取走后，另一个数组剩余的元素都是大于已合并元素的，因此可以直接按顺序追加到合并结果中，无需再比较"
+    },
+    {
+      "id": "chapter-2-medium-deepseek-7",
+      "chapter_id": "chapter-2",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "与选择排序相比，归并排序在解决排序问题时的主要优势是什么？",
+      "options": [
+        "归并排序不需要比较元素大小即可完成排序",
+        "归并排序通过分治策略将时间复杂度从O(n²)降低到O(n log n)",
+        "归并排序总是比选择排序使用更少的内存空间",
+        "归并排序可以处理任意类型的数据而无需比较函数"
+      ],
+      "answer": "归并排序通过分治策略将时间复杂度从O(n²)降低到O(n log n)",
+      "explanation": "选择排序的时间复杂度为O(n²)，而归并排序利用分治思想，将问题分解为规模更小的子问题，递归求解后合并，实现了O(n log n)的时间复杂度，在大规模数据时效率更高"
+    },
+    {
+      "id": "chapter-doc-fc38b9d20a-medium-deepseek-1",
+      "chapter_id": "chapter-doc-fc38b9d20a",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Java中，组合和继承都是实现代码复用的方式，下列关于两者区别的描述，哪一项是正确的？",
+      "options": [
+        "组合通过将现有类的对象作为新类的成员变量来实现复用，继承通过派生新类来复用现有类的形式",
+        "组合通过派生新类来复用现有类的形式，继承通过将现有类的对象作为新类的成员变量来实现复用",
+        "组合和继承都是通过将现有类的对象作为新类的成员变量来实现代码复用",
+        "组合和继承都是通过派生新类来复用现有类的形式，但组合只能复用接口"
+      ],
+      "answer": "组合通过将现有类的对象作为新类的成员变量来实现复用，继承通过派生新类来复用现有类的形式",
+      "explanation": "组合是将旧类对象作为新类的成员变量，复用其功能；继承是通过extends关键字派生新类，复用父类的形式（属性和方法）"
+    },
+    {
+      "id": "chapter-doc-fc38b9d20a-medium-deepseek-2",
+      "chapter_id": "chapter-doc-fc38b9d20a",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在类的继承关系中，子类无法直接访问父类的私有成员，但可以通过什么方式间接访问？",
+      "options": [
+        "通过父类提供的public访问器方法间接访问私有属性",
+        "通过子类中重写父类的私有方法间接访问私有属性",
+        "通过将父类的私有成员改为protected修饰后直接访问",
+        "通过子类构造器中调用super()间接访问私有属性"
+      ],
+      "answer": "通过父类提供的public访问器方法间接访问私有属性",
+      "explanation": "子类继承父类的私有成员但无法直接访问，只能通过父类中public的getter/setter方法间接操作这些私有属性"
+    },
+    {
+      "id": "chapter-doc-fc38b9d20a-medium-deepseek-3",
+      "chapter_id": "chapter-doc-fc38b9d20a",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在UML类图中，组合关系（关联关系）和继承关系（泛化关系）的表示方式有何不同？",
+      "options": [
+        "组合关系用带箭头的实线表示，继承关系用带空心三角形的实线表示",
+        "组合关系用带空心三角形的实线表示，继承关系用带箭头的实线表示",
+        "组合关系用虚线表示，继承关系用带箭头的实线表示",
+        "组合关系用带箭头的实线表示，继承关系用带空心三角形的虚线表示"
+      ],
+      "answer": "组合关系用带箭头的实线表示，继承关系用带空心三角形的实线表示",
+      "explanation": "组合（关联）关系在UML中通过带箭头的实线连接，继承（泛化）关系通过带空心三角形的实线表示，方向从子类指向父类"
+    },
+    {
+      "id": "chapter-doc-fc38b9d20a-medium-deepseek-4",
+      "chapter_id": "chapter-doc-fc38b9d20a",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Java继承中，父类的静态成员与子类的关系，下列描述哪一项是正确的？",
+      "options": [
+        "父类的静态成员被子类继承，但子类不能通过子类名或子类对象访问它们",
+        "父类的静态成员未被子类继承，但可以通过子类名或子类对象访问它们",
+        "父类的静态成员被子类继承，并且子类可以重写父类的静态方法",
+        "父类的静态成员未被子类继承，且子类无法以任何方式访问它们"
+      ],
+      "answer": "父类的静态成员未被子类继承，但可以通过子类名或子类对象访问它们",
+      "explanation": "静态成员属于类级别，不被继承，但由于子类与父类的关联，可以通过子类名或子类对象访问父类的静态成员"
+    },
+    {
+      "id": "chapter-doc-fc38b9d20a-medium-deepseek-6",
+      "chapter_id": "chapter-doc-fc38b9d20a",
+      "difficulty": "medium",
+      "type": "true_false",
+      "stem": "判断题：在Java中，子类会继承父类所有的属性和方法，包括构造方法和静态成员",
+      "options": [
+        "正确",
+        "错误"
+      ],
+      "answer": "错误",
+      "explanation": "子类继承父类所有的属性和方法，但构造方法和静态成员除外。构造方法不被继承，静态成员属于类级别，也不被继承"
+    },
+    {
+      "id": "chapter-doc-e1b01ce3a5-medium-deepseek-1",
+      "chapter_id": "chapter-doc-e1b01ce3a5",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在C++继承中，派生类构造函数调用基类构造函数的顺序是由什么决定的？",
+      "options": [
+        "由派生类构造函数的初始化列表顺序决定",
+        "由基类在派生类声明中的继承顺序决定",
+        "由基类构造函数的参数个数决定",
+        "由派生类构造函数的函数体执行顺序决定"
+      ],
+      "answer": "由基类在派生类声明中的继承顺序决定",
+      "explanation": "派生类构造函数调用基类构造函数的顺序严格按照继承列表中的顺序，与初始化列表顺序无关"
+    },
+    {
+      "id": "chapter-doc-e1b01ce3a5-medium-deepseek-2",
+      "chapter_id": "chapter-doc-e1b01ce3a5",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "关于虚函数和函数重写，以下说法正确的是？",
+      "options": [
+        "基类中声明为virtual的函数在派生类中必须重写",
+        "派生类重写虚函数时，函数签名必须与基类完全相同",
+        "虚函数在编译时确定调用版本，与运行时多态无关",
+        "只有通过基类指针或引用调用虚函数才能实现多态"
+      ],
+      "answer": "只有通过基类指针或引用调用虚函数才能实现多态",
+      "explanation": "虚函数实现运行时多态，必须通过基类指针或引用调用，否则调用版本在编译时确定"
+    },
+    {
+      "id": "chapter-doc-e1b01ce3a5-medium-deepseek-3",
+      "chapter_id": "chapter-doc-e1b01ce3a5",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Fruit类体系中，Apple类重写calculateTotalPrice函数时，调用Fruit::calculateTotalPrice的作用是？",
+      "options": [
+        "避免派生类函数与基类函数产生命名冲突",
+        "复用基类的计算逻辑，再添加派生类特有的折扣",
+        "将基类函数标记为已弃用，强制使用派生类版本",
+        "将基类函数的结果直接返回，忽略派生类的折扣"
+      ],
+      "answer": "复用基类的计算逻辑，再添加派生类特有的折扣",
+      "explanation": "派生类重写时调用基类版本可以复用通用计算，再叠加自身折扣规则，避免重复代码"
+    },
+    {
+      "id": "chapter-doc-e1b01ce3a5-medium-deepseek-4",
+      "chapter_id": "chapter-doc-e1b01ce3a5",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在Vehicle抽象基类中，虚析构函数的主要作用是？",
+      "options": [
+        "确保派生类对象被正确销毁时调用基类析构函数",
+        "禁止创建Vehicle类的对象，只能创建派生类对象",
+        "在析构时自动调用所有派生类的纯虚函数",
+        "将析构函数标记为纯虚函数，使Vehicle成为抽象类"
+      ],
+      "answer": "确保派生类对象被正确销毁时调用基类析构函数",
+      "explanation": "虚析构函数保证通过基类指针删除派生类对象时，先调用派生类析构函数，再调用基类析构函数，避免资源泄漏"
+    },
+    {
+      "id": "chapter-doc-e1b01ce3a5-medium-deepseek-5",
+      "chapter_id": "chapter-doc-e1b01ce3a5",
+      "difficulty": "medium",
+      "type": "single_choice",
+      "stem": "在C++中，纯虚函数与普通虚函数的关键区别是？",
+      "options": [
+        "纯虚函数没有函数体，而普通虚函数必须有函数体",
+        "包含纯虚函数的类不能实例化，而包含普通虚函数的类可以",
+        "纯虚函数只能通过基类指针调用，普通虚函数可以通过对象调用",
+        "纯虚函数在派生类中必须重写，普通虚函数可以不重写"
+      ],
+      "answer": "包含纯虚函数的类不能实例化，而包含普通虚函数的类可以",
+      "explanation": "纯虚函数使类成为抽象类，无法创建对象；普通虚函数所在的类可以实例化，派生类可选择是否重写"
     }
   ],
   "attempts": [],
